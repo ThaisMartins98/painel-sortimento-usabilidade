@@ -10,22 +10,20 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --navy: #071e36;
-      --navy-2: #0c2c4c;
-      --blue: #1565d8;
-      --blue-dark: #0f4eab;
-      --ink: #172033;
-      --muted: #5c6b7a;
-      --line: #d5dde6;
-      --bg: #eef1f4;
+      --navy: #011e38;
+      --tabela: #00325f;
+      --blue: #264fec;
+      --ink: #222222;
+      --muted: #666666;
+      --suave: #555555;
+      --line: #d9d9d9;
+      --bg: #f5f5f5;
       --card: #ffffff;
-      --soft: #f4f7fa;
-      --info: #e8f4fc;
-      --info-line: #b9daf3;
-      --orange: #d97706;
-      --green: #15803d;
+      --info: #cceeff;
+      --orange: #e07a14;
+      --green: #1f8f4e;
       --danger: #b42318;
-      --focus: #0b57d0;
+      --focus: #264fec;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
@@ -55,28 +53,37 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 24px;
-      min-height: 64px;
+      height: 64px;
+      padding: 0 24px;
     }
     .marca {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 16px;
       font-weight: 700;
       letter-spacing: 0.04em;
+      font-size: 18px;
     }
+    .menu {
+      width: 24px;
+      height: 16px;
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .menu span { display: block; height: 2px; background: #fff; }
     .bolinhas { display: flex; gap: 3px; }
     .bolinhas span { width: 10px; height: 10px; border-radius: 50%; display: block; }
     .bolinhas span:nth-child(1) { background: #e24b4b; }
     .bolinhas span:nth-child(2) { background: #f0b429; }
     .bolinhas span:nth-child(3) { background: #3d8bfd; }
     .bolinhas span:nth-child(4) { background: #22a06b; }
-    .usuario { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+    .usuario { display: flex; align-items: center; gap: 16px; font-size: 14px; font-weight: 400; }
     .trilha {
-      background: #f7f8fa;
-      border-bottom: 1px solid var(--line);
-      padding: 12px 32px;
+      background: var(--bg);
+      padding: 16px 28px 0;
       font-size: 14px;
+      color: var(--muted);
     }
     .trilha button {
       background: none;
@@ -85,10 +92,9 @@
       padding: 0;
       font: inherit;
       cursor: pointer;
-      text-decoration: underline;
     }
-    .trilha [aria-current="page"] { color: var(--muted); text-decoration: none; cursor: default; }
-    main { padding: 24px 32px 48px; max-width: 1280px; margin: 0 auto; }
+    .trilha [aria-current="page"] { color: var(--muted); cursor: default; }
+    main { padding: 16px 28px 32px; }
     .cabeca-pagina {
       display: flex;
       justify-content: space-between;
@@ -96,139 +102,230 @@
       gap: 24px;
       margin-bottom: 16px;
     }
-    h1 { font-size: 28px; margin: 0 0 8px; font-weight: 600; }
-    h2 { font-size: 22px; margin: 0 0 8px; }
-    .apoio { margin: 0; color: var(--ink); max-width: 720px; }
-    .botao, .botao-sec {
+    h1 { font-size: 24px; line-height: 32px; margin: 0 0 4px; font-weight: 500; color: var(--ink); }
+    h2 { font-size: 24px; line-height: 32px; margin: 0 0 8px; font-weight: 700; color: var(--ink); }
+    h3 { font-size: 14px; line-height: 20px; margin: 0 0 12px; font-weight: 600; }
+    .apoio, .intro { margin: 0 0 16px; font-size: 16px; line-height: 24px; font-weight: 400; }
+    .apoio { color: var(--ink); max-width: 760px; }
+    .intro { color: var(--suave); }
+    .botao, .botao-sec, .botao-baixo {
       font: inherit;
-      border-radius: 6px;
-      padding: 10px 16px;
-      min-height: 44px;
+      font-size: 14px;
+      font-weight: 400;
+      border-radius: 4px;
+      height: 48px;
+      padding: 0 16px;
       cursor: pointer;
     }
     .botao {
       background: var(--blue);
       color: #fff;
       border: 1px solid var(--blue);
-      font-weight: 600;
     }
-    .botao:hover { background: var(--blue-dark); }
+    .botao:hover { background: #1d3ed4; }
     .botao:disabled, .botao[aria-disabled="true"] {
-      background: #d5dde6;
-      border-color: #d5dde6;
-      color: #6b7785;
+      background: #e6e6e6;
+      border-color: #e6e6e6;
+      color: #8a8a8a;
       cursor: not-allowed;
     }
     .botao-sec {
       background: #fff;
       color: var(--blue);
-      border: 1px solid #9db7e8;
+      border: 1px solid var(--blue);
     }
+    .botao-baixo { height: 32px; padding: 0 12px; }
     .barra {
-      background: var(--soft);
-      border: 1px solid var(--line);
-      border-radius: 8px 8px 0 0;
-      padding: 12px;
+      background: #f3f3f3;
+      padding: 16px;
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      align-items: end;
+      align-items: center;
     }
-    .campo { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; }
+    .campo { display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600; color: var(--ink); }
     .campo input, .campo select, .busca input {
       font: inherit;
+      font-size: 16px;
       font-weight: 400;
-      min-height: 44px;
-      border: 1px solid #b7c3d0;
-      border-radius: 6px;
-      padding: 8px 12px;
+      height: 48px;
+      border: 1px solid #d0d0d0;
+      border-radius: 4px;
+      padding: 0 12px;
       background: #fff;
       color: var(--ink);
     }
-    .busca { display: flex; gap: 8px; align-items: end; flex: 1; min-width: 240px; }
-    .busca input { width: 100%; }
-    .total { margin: 12px 0; font-size: 14px; }
-    .rolagem { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 0 0 8px 8px; }
-    table { width: 100%; border-collapse: collapse; min-width: 980px; }
-    th, td { text-align: left; padding: 12px; font-size: 14px; vertical-align: middle; }
-    th { background: var(--navy-2); color: #fff; font-weight: 600; }
-    tbody tr:nth-child(even) { background: #f8fafc; }
-    tr.destaque { outline: 2px solid var(--blue); outline-offset: -2px; }
-    .status { display: inline-flex; align-items: center; gap: 8px; }
-    .ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
-    .ponto.espera { background: var(--orange); }
-    .ponto.enviado { background: var(--green); }
-    .acoes { display: flex; gap: 8px; align-items: center; }
-    .icone {
-      min-width: 44px;
-      min-height: 44px;
-      border: 1px solid var(--line);
-      background: #fff;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .paginas { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-    .paginas button[aria-current="page"] { background: var(--navy); color: #fff; border-color: var(--navy); }
-    .cartao {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 24px;
-      margin-top: 16px;
-    }
-    .etapas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; list-style: none; margin: 0; padding: 0 0 8px; }
-    .etapas li { display: flex; flex-direction: column; gap: 8px; color: var(--muted); font-size: 14px; }
-    .etapas li.atual { color: var(--blue); font-weight: 600; }
-    .etapas li.feita { color: var(--ink); }
-    .trilho { height: 2px; background: #d5dde6; position: relative; }
-    .etapas li.feita .trilho, .etapas li.atual .trilho { background: var(--blue); }
-    .marca-etapa {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 2px solid #b7c3d0;
-      display: grid;
-      place-items: center;
-      background: #fff;
-      font-size: 12px;
-      position: relative;
-      top: -12px;
-    }
-    .etapas li.atual .marca-etapa { border-color: var(--blue); background: var(--blue); color: #fff; }
-    .etapas li.feita .marca-etapa { border-color: var(--blue); color: var(--blue); }
-    .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .aviso {
-      background: var(--info);
-      border: 1px solid var(--info-line);
-      border-radius: 8px;
-      padding: 12px 16px;
-      margin-top: 16px;
-    }
-    .erro { color: var(--danger); font-weight: 600; margin: 0 0 12px; }
-    .chips, .marcas { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip, .marca-botao {
-      border-radius: 999px;
-      border: 1px solid var(--blue);
+    .busca { display: flex; align-items: center; width: 360px; max-width: 100%; }
+    .busca input { width: 100%; border-radius: 4px 0 0 4px; border-right: 0; }
+    .botao-busca {
+      width: 48px;
+      height: 48px;
+      border: 0;
+      border-radius: 0 4px 4px 0;
       background: var(--blue);
       color: #fff;
-      min-height: 36px;
-      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 18px;
+    }
+    .total { margin: 16px 0 8px; font-size: 14px; font-weight: 700; color: var(--muted); }
+    .rolagem { overflow-x: auto; background: #fff; }
+    table { width: 100%; border-collapse: collapse; min-width: 1100px; }
+    th, td { text-align: left; padding: 0 16px; font-size: 14px; vertical-align: middle; }
+    th { background: var(--tabela); color: #fff; font-weight: 500; height: 56px; }
+    td { height: 64px; background: #fff; border-bottom: 1px solid #eeeeee; color: var(--ink); }
+    tr.destaque { outline: 2px solid var(--blue); outline-offset: -2px; }
+    .status { display: inline-flex; align-items: center; gap: 8px; max-width: 180px; line-height: 18px; }
+    .barra-status { width: 3px; height: 28px; border-radius: 2px; background: var(--muted); flex: none; }
+    .barra-status.espera { background: var(--orange); }
+    .barra-status.enviado { background: var(--green); }
+    .acoes { display: flex; gap: 8px; align-items: center; }
+    .icone {
+      width: 32px;
+      height: 32px;
+      border: 0;
+      background: transparent;
+      color: var(--blue);
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .icone:disabled { color: #b5b5b5; cursor: not-allowed; }
+    .paginas { display: flex; justify-content: flex-end; gap: 4px; margin-top: 16px; }
+    .paginas button {
+      width: 32px;
+      height: 32px;
+      border: 0;
+      background: transparent;
+      color: var(--blue);
+      border-radius: 4px;
       font: inherit;
+    }
+    .paginas button[aria-current="page"] { background: var(--navy); color: #fff; }
+    .cartao {
+      background: var(--card);
+      border-radius: 8px;
+      padding: 24px;
+      margin-top: 12px;
+    }
+    .cartao-etapa { min-height: 640px; display: flex; flex-direction: column; }
+    #passo { flex: 1; }
+    .etapas { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; margin: 0; padding: 8px 8px 0; }
+    .etapas li { position: relative; min-height: 64px; color: #8d8d8d; font-size: 16px; font-weight: 500; line-height: 20px; }
+    .etapas li::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      left: 28px;
+      right: 8px;
+      height: 2px;
+      background: #dedede;
+    }
+    .etapas li:last-child::before { display: none; }
+    .etapas li.feita, .etapas li.atual { color: var(--blue); }
+    .etapas li.feita::before, .etapas li.atual::before { background: var(--blue); }
+    .marca-etapa {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #c8c8c8;
+      display: grid;
+      place-items: center;
+      position: relative;
+      z-index: 1;
+      margin-bottom: 8px;
+      color: transparent;
+      font-size: 12px;
+    }
+    .etapas li.atual .marca-etapa {
+      width: 18px;
+      height: 18px;
+      background: #fff;
+      box-shadow: 0 0 0 5px var(--blue);
+      margin-left: -4px;
+    }
+    .etapas li.feita .marca-etapa {
+      width: 22px;
+      height: 22px;
+      background: var(--blue);
+      color: #fff;
+      margin-left: -6px;
+    }
+    .nome-etapa { display: block; max-width: 180px; }
+    .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+    .grade-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+    .opcao {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 72px;
+      padding: 16px;
+      background: #fff;
+      border: 1px solid #c9d6fb;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      text-align: left;
       cursor: pointer;
     }
-    .chip[aria-pressed="false"], .marca-botao[aria-pressed="false"] {
+    .cartao-marca {
+      border: 1px solid #e4e4e4;
+      border-radius: 8px;
+      padding: 16px;
       background: #fff;
-      color: var(--blue);
     }
+    .checks { display: flex; flex-wrap: wrap; gap: 12px 16px; }
+    .check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 0;
+      background: transparent;
+      font: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      cursor: pointer;
+      padding: 0;
+    }
+    .caixa {
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
+      background: var(--blue);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      flex: none;
+    }
+    .opcao[aria-pressed="false"], .check[aria-pressed="false"] { }
+    .opcao[aria-pressed="false"] .caixa, .check[aria-pressed="false"] .caixa {
+      background: #fff;
+      color: transparent;
+      box-shadow: inset 0 0 0 1px #bdbdbd;
+    }
+    .aviso {
+      background: var(--info);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 16px;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 400;
+    }
+    .erro { color: var(--danger); font-weight: 600; margin: 0 0 12px; }
     .rodape-form {
       display: flex;
       justify-content: space-between;
       gap: 12px;
-      margin-top: 28px;
+      margin-top: auto;
+      padding-top: 24px;
     }
     .grupo-dir { display: flex; gap: 8px; }
-    .metricas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .metrica { background: var(--soft); border-radius: 8px; padding: 12px; }
+    .metricas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .metrica { padding: 8px 8px 0; }
+    .metrica h2 { font-size: 28px; font-weight: 500; margin: 0; }
+    .metrica p { margin: 4px 0; font-size: 14px; color: var(--suave); }
     .barra-metrica { height: 8px; background: #d5dde6; border-radius: 99px; overflow: hidden; display: flex; }
     .barra-metrica span { display: block; height: 100%; }
     .filtros-extra { display: none; gap: 16px; padding: 8px 0; }
@@ -237,9 +334,10 @@
     dialog::backdrop { background: rgba(7, 30, 54, 0.45); }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     @media (max-width: 900px) {
-      main { padding: 16px; }
-      .grade, .metricas, .etapas { grid-template-columns: 1fr; }
+      main, .trilha { padding-left: 16px; padding-right: 16px; }
+      .grade, .grade-3, .metricas, .etapas { grid-template-columns: 1fr; }
       .cabeca-pagina { flex-direction: column; }
+      .cartao-etapa { min-height: 0; }
     }
   </style>
 </head>
@@ -247,6 +345,7 @@
   <a class="pular" href="#conteudo">Ir para o conteúdo</a>
   <header class="topo">
     <div class="marca">
+      <span class="menu" aria-hidden="true"><span></span><span></span><span></span></span>
       <span class="bolinhas" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
       GPORT
     </div>
@@ -274,11 +373,10 @@
       <p class="total" id="total-linhas">Total de 8 linhas</p>
       <div class="barra">
         <div class="busca">
-          <label class="campo" for="busca">Buscar
-            <input id="busca" type="search" autocomplete="off">
-          </label>
+          <label class="sr" for="busca">Buscar</label>
+          <input id="busca" type="search" placeholder="Buscar:" autocomplete="off">
+          <button class="botao-busca" type="button" id="buscar" aria-label="Buscar na lista">⌕</button>
         </div>
-        <button class="botao" type="button" id="buscar" aria-label="Buscar na lista">Buscar</button>
         <button class="botao-sec" type="button" id="filtrar" aria-expanded="false" aria-controls="filtros">Filtrar</button>
       </div>
       <div class="filtros-extra" id="filtros">
@@ -314,8 +412,10 @@
 
     <section id="tela-etapas" hidden>
       <h1>Painel de Sortimento</h1>
-      <ol class="etapas" id="stepper"></ol>
-      <form class="cartao" id="formulario">
+      <div class="cartao cartao-etapas-topo">
+        <ol class="etapas" id="stepper"></ol>
+      </div>
+      <form class="cartao cartao-etapa" id="formulario">
         <div id="passo"></div>
         <p class="erro" id="erro" hidden></p>
         <div class="rodape-form">
@@ -488,9 +588,9 @@
     }
 
     function statusHtml(status) {
-      if (status === "aguardando") return '<span class="status"><span class="ponto espera" aria-hidden="true"></span>Aguardando envio</span>'
-      if (status === "espera") return '<span class="status"><span class="ponto" aria-hidden="true"></span>Aguarde 8 minutos para poder revisar</span>'
-      return '<span class="status"><span class="ponto enviado" aria-hidden="true"></span>Enviado</span>'
+      if (status === "aguardando") return '<span class="status"><span class="barra-status espera" aria-hidden="true"></span>Aguardando envio</span>'
+      if (status === "espera") return '<span class="status"><span class="barra-status" aria-hidden="true"></span>Aguarde 8 minutos para poder revisar</span>'
+      return '<span class="status"><span class="barra-status enviado" aria-hidden="true"></span>Enviado</span>'
     }
     function podeEnviar(status) { return status === "aguardando" }
     function podeRevisar(status) { return status !== "espera" }
@@ -508,10 +608,10 @@
         const enviar = podeEnviar(item.status)
         const revisar = podeRevisar(item.status)
         return '<tr' + (item.id === destaque ? ' class="destaque"' : '') + '>' +
-          "<td>" + item.nome + "</td><td>" + item.id + "</td><td>" + item.quando + "</td><td>" + item.inicial + "</td><td>" + item.final + "</td><td>" + item.phaseout + "</td><td>" + statusHtml(item.status) + "</td>" +
+          "<td>" + item.nome + "</td><td>" + item.id + "</td><td>" + item.quando.replace(" ", "<br>") + "</td><td>" + item.inicial + "</td><td>" + item.final + "</td><td>" + item.phaseout + "</td><td>" + statusHtml(item.status) + "</td>" +
           '<td><div class="acoes">' +
-          '<button class="icone" type="button" data-acao="revisar" data-id="' + item.id + '"' + (revisar ? "" : " disabled") + ' aria-label="Revisar sortimento ' + item.id + '">Revisar</button>' +
-          '<button class="botao" type="button" data-acao="enviar" data-id="' + item.id + '"' + (enviar ? "" : " disabled") + '>Enviar sortimento</button>' +
+          '<button class="icone" type="button" data-acao="revisar" data-id="' + item.id + '"' + (revisar ? "" : " disabled") + ' aria-label="Revisar sortimento ' + item.id + '">◉</button>' +
+          '<button class="botao botao-baixo" type="button" data-acao="enviar" data-id="' + item.id + '"' + (enviar ? "" : " disabled") + '>Enviar sortimento</button>' +
           "</div></td></tr>"
       }).join("")
     }
@@ -521,7 +621,7 @@
         const numero = indice + 1
         const classe = numero < passo ? "feita" : numero === passo ? "atual" : ""
         const marca = numero < passo ? "✓" : ""
-        return '<li class="' + classe + '"><div class="trilho"><span class="marca-etapa">' + marca + "</span></div><span>" + nome + "</span></li>"
+        return '<li class="' + classe + '"><span class="marca-etapa">' + marca + '</span><span class="nome-etapa">' + nome + "</span></li>"
       }).join("")
     }
 
@@ -538,7 +638,7 @@
       if (passo === 1) {
         alvo.innerHTML =
           "<h2>1. Configurações iniciais</h2>" +
-          "<p>Bem-vindo ao Painel de Sortimento. Preencha os parâmetros para gerar uma nova simulação. O processo leva em média 8 minutos para gerar a BRT do Sortimento.</p>" +
+          '<p class="intro">Bem-vindo ao Painel de Sortimento. Preencha os parâmetros para gerar uma nova simulação. O processo leva em média 8 minutos para gerar a BRT do Sortimento.</p>' +
           '<div class="grade">' +
           select("primeiro", "Primeiro Ciclo do Sortimento, formato AAAACC (ex: 202701)*", ciclos, rascunho.primeiro) +
           select("ultimo", "Último Ciclo do Sortimento, formato AAAACC (ex: 202701)*", ciclos, rascunho.ultimo) +
@@ -547,22 +647,22 @@
           "</div>" +
           '<p class="aviso">Quantos ciclos de segurança devemos considerar antes do Phaseout? Por exemplo: se o Phaseout do SKU for em 202610 e definirmos 2 no campo, ele deixará de ser sortido a partir de 202608.</p>'
       } else if (passo === 2) {
-        alvo.innerHTML = "<h2>2. Filtros Categorias</h2><p>Lista de categorias</p><div class='chips'>" +
+        alvo.innerHTML = "<h2>2. Filtros Categorias</h2><p class='intro'>Lista de categorias</p><div class='grade-3'>" +
           categorias.map((nome) => {
             const ativo = rascunho.categorias.includes(nome)
-            return '<button class="chip" type="button" data-categoria="' + nome + '" aria-pressed="' + ativo + '">' + nome + "</button>"
+            return '<button class="opcao" type="button" data-categoria="' + nome + '" aria-pressed="' + ativo + '"><span class="caixa" aria-hidden="true">✓</span>' + nome + "</button>"
           }).join("") +
-          "</div><p>Todas as categorias já selecionadas por padrão.</p>"
+          "</div><p class='intro'>Todas as categorias já selecionadas por padrão.</p>"
       } else if (passo === 3) {
-        alvo.innerHTML = "<h2>3. Marcas-mãe Consideradas</h2><p>Marcas-mãe que serão sortidas por categoria, por padrão todas já vêm selecionadas.</p>" +
+        alvo.innerHTML = "<h2>3. Marcas-mãe Consideradas</h2><p class='intro'>Marcas-mãe que serão sortidas por categoria, por padrão todas já vêm selecionadas.</p><div class='grade-3'>" +
           grupos.map(([titulo, lista]) => {
-            return "<h3>" + titulo + "</h3><div class='marcas'>" + lista.map((marca) => {
+            return "<article class='cartao-marca'><h3>" + titulo + "</h3><div class='checks'>" + lista.map((marca) => {
               const chave = titulo + ":" + marca
-              return '<button class="marca-botao" type="button" data-marca="' + chave + '" aria-pressed="' + Boolean(rascunho.marcas[chave]) + '">' + marca + "</button>"
-            }).join("") + "</div>"
-          }).join("")
+              return '<button class="check" type="button" data-marca="' + chave + '" aria-pressed="' + Boolean(rascunho.marcas[chave]) + '"><span class="caixa" aria-hidden="true">✓</span>' + marca + "</button>"
+            }).join("") + "</div></article>"
+          }).join("") + "</div>"
       } else {
-        alvo.innerHTML = "<h2>4. Materias não considerados</h2><p>Informe as marcas de cada categoria que não serão consideradas.</p><div class='grade'>" +
+        alvo.innerHTML = "<h2>4. Materias não considerados</h2><p class='intro'>Informe as marcas de cada categoria que não serão consideradas.</p><div class='grade'>" +
           excecoes.map(([id, rotulo]) => select("exc-" + id, rotulo, opcoesExcecao, rascunho.excecoes[id])).join("") +
           "</div>"
       }
