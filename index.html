@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Painel de Sortimento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #071e36;
+      --navy-2: #0c2c4c;
+      --blue: #1565d8;
+      --blue-dark: #0f4eab;
+      --ink: #172033;
+      --muted: #5c6b7a;
+      --line: #d5dde6;
+      --bg: #eef1f4;
+      --card: #ffffff;
+      --soft: #f4f7fa;
+      --info: #e8f4fc;
+      --info-line: #b9daf3;
+      --orange: #d97706;
+      --green: #15803d;
+      --danger: #b42318;
+      --focus: #0b57d0;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      min-height: 100vh;
+    }
+    .pular {
+      position: absolute;
+      left: 16px;
+      top: -48px;
+      background: #fff;
+      color: var(--blue);
+      padding: 8px 12px;
+      z-index: 20;
+    }
+    .pular:focus { top: 8px; }
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .topo {
+      background: var(--navy);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      min-height: 64px;
+    }
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .bolinhas { display: flex; gap: 3px; }
+    .bolinhas span { width: 10px; height: 10px; border-radius: 50%; display: block; }
+    .bolinhas span:nth-child(1) { background: #e24b4b; }
+    .bolinhas span:nth-child(2) { background: #f0b429; }
+    .bolinhas span:nth-child(3) { background: #3d8bfd; }
+    .bolinhas span:nth-child(4) { background: #22a06b; }
+    .usuario { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+    .trilha {
+      background: #f7f8fa;
+      border-bottom: 1px solid var(--line);
+      padding: 12px 32px;
+      font-size: 14px;
+    }
+    .trilha button {
+      background: none;
+      border: 0;
+      color: var(--blue);
+      padding: 0;
+      font: inherit;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .trilha [aria-current="page"] { color: var(--muted); text-decoration: none; cursor: default; }
+    main { padding: 24px 32px 48px; max-width: 1280px; margin: 0 auto; }
+    .cabeca-pagina {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 28px; margin: 0 0 8px; font-weight: 600; }
+    h2 { font-size: 22px; margin: 0 0 8px; }
+    .apoio { margin: 0; color: var(--ink); max-width: 720px; }
+    .botao, .botao-sec {
+      font: inherit;
+      border-radius: 6px;
+      padding: 10px 16px;
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .botao {
+      background: var(--blue);
+      color: #fff;
+      border: 1px solid var(--blue);
+      font-weight: 600;
+    }
+    .botao:hover { background: var(--blue-dark); }
+    .botao:disabled, .botao[aria-disabled="true"] {
+      background: #d5dde6;
+      border-color: #d5dde6;
+      color: #6b7785;
+      cursor: not-allowed;
+    }
+    .botao-sec {
+      background: #fff;
+      color: var(--blue);
+      border: 1px solid #9db7e8;
+    }
+    .barra {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 8px 8px 0 0;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: end;
+    }
+    .campo { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; }
+    .campo input, .campo select, .busca input {
+      font: inherit;
+      font-weight: 400;
+      min-height: 44px;
+      border: 1px solid #b7c3d0;
+      border-radius: 6px;
+      padding: 8px 12px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .busca { display: flex; gap: 8px; align-items: end; flex: 1; min-width: 240px; }
+    .busca input { width: 100%; }
+    .total { margin: 12px 0; font-size: 14px; }
+    .rolagem { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 0 0 8px 8px; }
+    table { width: 100%; border-collapse: collapse; min-width: 980px; }
+    th, td { text-align: left; padding: 12px; font-size: 14px; vertical-align: middle; }
+    th { background: var(--navy-2); color: #fff; font-weight: 600; }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    tr.destaque { outline: 2px solid var(--blue); outline-offset: -2px; }
+    .status { display: inline-flex; align-items: center; gap: 8px; }
+    .ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+    .ponto.espera { background: var(--orange); }
+    .ponto.enviado { background: var(--green); }
+    .acoes { display: flex; gap: 8px; align-items: center; }
+    .icone {
+      min-width: 44px;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .paginas { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .paginas button[aria-current="page"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .cartao {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 16px;
+    }
+    .etapas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; list-style: none; margin: 0; padding: 0 0 8px; }
+    .etapas li { display: flex; flex-direction: column; gap: 8px; color: var(--muted); font-size: 14px; }
+    .etapas li.atual { color: var(--blue); font-weight: 600; }
+    .etapas li.feita { color: var(--ink); }
+    .trilho { height: 2px; background: #d5dde6; position: relative; }
+    .etapas li.feita .trilho, .etapas li.atual .trilho { background: var(--blue); }
+    .marca-etapa {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #b7c3d0;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      font-size: 12px;
+      position: relative;
+      top: -12px;
+    }
+    .etapas li.atual .marca-etapa { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .etapas li.feita .marca-etapa { border-color: var(--blue); color: var(--blue); }
+    .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .aviso {
+      background: var(--info);
+      border: 1px solid var(--info-line);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-top: 16px;
+    }
+    .erro { color: var(--danger); font-weight: 600; margin: 0 0 12px; }
+    .chips, .marcas { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip, .marca-botao {
+      border-radius: 999px;
+      border: 1px solid var(--blue);
+      background: var(--blue);
+      color: #fff;
+      min-height: 36px;
+      padding: 6px 12px;
+      font: inherit;
+      cursor: pointer;
+    }
+    .chip[aria-pressed="false"], .marca-botao[aria-pressed="false"] {
+      background: #fff;
+      color: var(--blue);
+    }
+    .rodape-form {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 28px;
+    }
+    .grupo-dir { display: flex; gap: 8px; }
+    .metricas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .metrica { background: var(--soft); border-radius: 8px; padding: 12px; }
+    .barra-metrica { height: 8px; background: #d5dde6; border-radius: 99px; overflow: hidden; display: flex; }
+    .barra-metrica span { display: block; height: 100%; }
+    .filtros-extra { display: none; gap: 16px; padding: 8px 0; }
+    .filtros-extra.aberto { display: flex; flex-wrap: wrap; }
+    dialog { border: 0; border-radius: 12px; padding: 24px; max-width: 440px; }
+    dialog::backdrop { background: rgba(7, 30, 54, 0.45); }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    @media (max-width: 900px) {
+      main { padding: 16px; }
+      .grade, .metricas, .etapas { grid-template-columns: 1fr; }
+      .cabeca-pagina { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+  <header class="topo">
+    <div class="marca">
+      <span class="bolinhas" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      GPORT
+    </div>
+    <div class="usuario">
+      <span aria-hidden="true">🔔</span>
+      <span>Nome usuário</span>
+    </div>
+  </header>
+  <nav class="trilha" aria-label="Trilha">
+    <button type="button" id="ir-inicio">Início</button>
+    <span aria-hidden="true"> › </span>
+    <button type="button" id="ir-gestao">Gestão de sortimentos</button>
+    <span aria-hidden="true"> › </span>
+    <span id="miolo-trilha" aria-current="page">Painel Sortimento</span>
+  </nav>
+  <main id="conteudo" tabindex="-1">
+    <section id="tela-inicio">
+      <div class="cabeca-pagina">
+        <div>
+          <h1>Painel de Sortimento</h1>
+          <p class="apoio">Crie parâmetros, revise, envie sortimentos e acompanhe o status das suas últimas execuções</p>
+        </div>
+        <button class="botao" type="button" id="criar">+ Criar parâmetros</button>
+      </div>
+      <p class="total" id="total-linhas">Total de 8 linhas</p>
+      <div class="barra">
+        <div class="busca">
+          <label class="campo" for="busca">Buscar
+            <input id="busca" type="search" autocomplete="off">
+          </label>
+        </div>
+        <button class="botao" type="button" id="buscar" aria-label="Buscar na lista">Buscar</button>
+        <button class="botao-sec" type="button" id="filtrar" aria-expanded="false" aria-controls="filtros">Filtrar</button>
+      </div>
+      <div class="filtros-extra" id="filtros">
+        <label><input type="checkbox" name="status" value="aguardando" checked> Aguardando envio</label>
+        <label><input type="checkbox" name="status" value="espera" checked> Aguardando revisão</label>
+        <label><input type="checkbox" name="status" value="enviado" checked> Enviado</label>
+      </div>
+      <div class="rolagem" tabindex="0" aria-label="Tabela de sortimentos, role para o lado se precisar">
+        <table>
+          <caption class="sr">Sortimentos e o status de cada execução</caption>
+          <thead>
+            <tr>
+              <th scope="col">Nome</th>
+              <th scope="col">ID</th>
+              <th scope="col">Data e Hora</th>
+              <th scope="col">Ciclo inicial</th>
+              <th scope="col">Ciclo final</th>
+              <th scope="col">Ciclo limite do PhaseOut</th>
+              <th scope="col">Status</th>
+              <th scope="col">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="linhas"></tbody>
+        </table>
+      </div>
+      <p id="vazio" hidden>Nenhum sortimento encontrado para essa busca.</p>
+      <div class="paginas" aria-label="Páginas">
+        <button class="botao-sec" type="button" aria-current="page">1</button>
+        <button class="botao-sec" type="button" disabled>2</button>
+        <button class="botao-sec" type="button" disabled>3</button>
+      </div>
+    </section>
+
+    <section id="tela-etapas" hidden>
+      <h1>Painel de Sortimento</h1>
+      <ol class="etapas" id="stepper"></ol>
+      <form class="cartao" id="formulario">
+        <div id="passo"></div>
+        <p class="erro" id="erro" hidden></p>
+        <div class="rodape-form">
+          <button class="botao-sec" type="button" id="cancelar">Cancelar</button>
+          <div class="grupo-dir">
+            <button class="botao-sec" type="button" id="voltar" hidden>Voltar</button>
+            <button class="botao" type="submit" id="avancar">Próximo</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section id="tela-revisao" hidden>
+      <div class="cabeca-pagina">
+        <div>
+          <h1>Detalhes do sortimento</h1>
+          <p class="apoio">Revise os detalhes do sortimento antes de enviar.</p>
+          <p id="resumo-parametros"></p>
+        </div>
+        <button class="botao-sec" type="button" id="voltar-lista">Voltar</button>
+      </div>
+      <div class="cartao">
+        <div class="metricas" aria-label="Simulador">
+          <article class="metrica">
+            <h2>P <span class="sr">Pequeno</span></h2>
+            <p>Pequeno</p>
+            <div class="barra-metrica" aria-hidden="true"><span style="width:62%;background:#0f6e56"></span><span style="width:28%;background:#5b2a86"></span></div>
+            <p>Limite de SKUs 145</p>
+          </article>
+          <article class="metrica">
+            <h2>M <span class="sr">Médio</span></h2>
+            <p>Médio</p>
+            <div class="barra-metrica" aria-hidden="true"><span style="width:58%;background:#0f6e56"></span><span style="width:34%;background:#5b2a86"></span></div>
+            <p>Limite de SKUs 143</p>
+          </article>
+          <article class="metrica">
+            <h2>G <span class="sr">Grande</span></h2>
+            <p>Grande</p>
+            <div class="barra-metrica" aria-hidden="true"><span style="width:70%;background:#0f6e56"></span><span style="width:24%;background:#b42318"></span></div>
+            <p>Extrapolação de 7 SKUs acima do limite. Limite 143.</p>
+          </article>
+        </div>
+      </div>
+      <p class="total">Total de 10 linhas exibidas neste protótipo</p>
+      <div class="rolagem" tabindex="0">
+        <table>
+          <caption class="sr">Itens do sortimento</caption>
+          <thead>
+            <tr>
+              <th scope="col">Descrição do SKU</th>
+              <th scope="col">Cód. material</th>
+              <th scope="col">Marca-mãe</th>
+              <th scope="col">Submarca</th>
+              <th scope="col">Família</th>
+              <th scope="col">Linha</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>match shamp oi controlada 300ml</td><td>213101</td><td>O Boticário</td><td>Quasar</td><td>Classic</td><td>Regular</td></tr>
+            <tr><td>match condici oi controlada 300ml</td><td>213101</td><td>O Boticário</td><td>Celebre</td><td>Regular</td><td>Delete</td></tr>
+            <tr><td>ref celebre des col foug arom forc 100ml</td><td>213101</td><td>O Boticário</td><td>Match</td><td>Science crescimento</td><td>Cereja fas</td></tr>
+            <tr><td>ref nspa loc rad d h cpo amei dour 350ml</td><td>213101</td><td>O Boticário</td><td>Nativa SPA</td><td>Amendoa</td><td>Amoruda</td></tr>
+            <tr><td>floratta oi des cpo perf red v2 150ml</td><td>213101</td><td>O Boticário</td><td>Floratta</td><td>Red</td><td>Delete</td></tr>
+            <tr><td>glamour loc des hid cpo sec bl 200ml v2</td><td>213101</td><td>O Boticário</td><td>Glamour</td><td>Myriad</td><td>Cereja fas</td></tr>
+            <tr><td>ref quasar des col classic 100ml</td><td>213101</td><td>O Boticário</td><td>Quasar</td><td>Vision</td><td>Regular</td></tr>
+            <tr><td>match shamp oi controlada 300ml</td><td>213101</td><td>O Boticário</td><td>Match</td><td>Science crescimento</td><td>Cereja fas</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="rodape-form">
+        <button class="botao-sec" type="button" id="voltar-lista-2">Voltar</button>
+        <button class="botao" type="button" id="enviar-revisao">Enviar sortimento</button>
+      </div>
+    </section>
+  </main>
+  <div id="aviso" class="sr" role="status" aria-live="polite"></div>
+  <dialog id="confirma">
+    <h2 id="confirma-titulo"></h2>
+    <p id="confirma-texto"></p>
+    <div class="grupo-dir">
+      <button class="botao-sec" type="button" id="confirma-nao">Cancelar</button>
+      <button class="botao" type="button" id="confirma-sim">Confirmar</button>
+    </div>
+  </dialog>
+  <script>
+    const etapas = [
+      "1. Configurações iniciais",
+      "2. Filtros categorias",
+      "3. Marcas-mãe Consideradas",
+      "4. Materias não considerados"
+    ]
+    const categorias = ["BANHO", "CABELOS", "CORPO", "DESODORANTES", "MAKE", "PERFUMARIA FEMININA", "PERFUMARIA MASCULINA", "FACIAL", "SOLAR"]
+    const grupos = [
+      ["Marcas-mãe de Corpo e Banho", ["bot", "eud"]],
+      ["Marcas-mãe de Cabelos", ["bot", "eud"]],
+      ["Marcas-mãe de Desodorantes", ["bot", "eud"]],
+      ["Marcas-mãe de Maquiagem", ["bot", "eud", "nina", "qdb"]],
+      ["Marcas-mãe de Perfumaria Feminina", ["bot", "eud"]],
+      ["Marcas-mãe de Perfumaria Masculina", ["bot", "eud"]]
+    ]
+    const excecoes = [
+      ["corpo", "Marcas de corpo e banho sempre sortidas (Fora do cálculo)", ""],
+      ["deso", "Marcas de desodorantes não sortidas", ""],
+      ["maq", "Marcas de maquiagem sempre sortidas (Fora do cálculo)", "0"],
+      ["pfem", "Marcas de perfumaria fem. sempre sortidas (Fora do cálculo)", ""],
+      ["pmasc", "Marcas de perfumaria masc. sempre sortidas (Fora do cálculo)", ""]
+    ]
+    const ciclos = ["0", "202609", "202610", "202611", "202612", "202701", "202702", "202703", "202710", "202711", "202712"]
+    const datas = ["0", "15/01/2027", "24/01/2027", "31/01/2027", "15/02/2027", "28/02/2027"]
+    const phaseouts = ["0", "1", "2", "3"]
+    const opcoesExcecao = ["", "0", "bot", "eud", "nina", "qdb"]
+
+    const registros = [
+      linhaBase("Ana Lima", "1083431", "aguardando"),
+      linhaBase("Bruno Alves", "1083432", "espera"),
+      linhaBase("Carla Nunes", "1083433", "enviado"),
+      linhaBase("Diego Prado", "1083434", "enviado"),
+      linhaBase("Elena Costa", "1083435", "enviado"),
+      linhaBase("Felipe Rocha", "1083436", "enviado"),
+      linhaBase("Helena Dias", "1083437", "enviado"),
+      linhaBase("Igor Nunes", "1083438", "enviado")
+    ]
+
+    let passo = 1
+    let rascunho = novoRascunho()
+    let revisando = null
+    let destaque = null
+
+    function linhaBase(nome, id, status) {
+      return { nome, id, quando: "24/01/2027 21h35", inicial: "202701", final: "202710", phaseout: "02", status, categorias: categorias.slice(), marcas: {}, excecoes: {} }
+    }
+    function novoRascunho() {
+      const marcas = {}
+      grupos.forEach(([titulo, lista]) => lista.forEach((marca) => { marcas[titulo + ":" + marca] = true }))
+      const exc = {}
+      excecoes.forEach(([id, , valor]) => { exc[id] = valor })
+      return { primeiro: "0", ultimo: "0", data: "0", phaseout: "0", categorias: categorias.slice(), marcas, excecoes: exc }
+    }
+    function agora() {
+      const data = new Date()
+      const dia = String(data.getDate()).padStart(2, "0")
+      const mes = String(data.getMonth() + 1).padStart(2, "0")
+      const hora = String(data.getHours()).padStart(2, "0")
+      const min = String(data.getMinutes()).padStart(2, "0")
+      return dia + "/" + mes + "/" + data.getFullYear() + " " + hora + "h" + min
+    }
+    function anunciar(texto) {
+      const aviso = document.getElementById("aviso")
+      aviso.textContent = ""
+      setTimeout(() => { aviso.textContent = texto }, 30)
+    }
+    function opcoes(lista, atual) {
+      return lista.map((item) => {
+        const rotulo = item === "" ? "Selecionar" : item
+        const selected = item === atual ? " selected" : ""
+        return '<option value="' + item + '"' + selected + ">" + rotulo + "</option>"
+      }).join("")
+    }
+    function mostrar(id) {
+      ;["tela-inicio", "tela-etapas", "tela-revisao"].forEach((tela) => {
+        document.getElementById(tela).hidden = tela !== id
+      })
+      const trilha = document.getElementById("miolo-trilha")
+      trilha.textContent = id === "tela-revisao" ? "Detalhes do sortimento" : "Painel Sortimento"
+      const titulo = document.querySelector("#" + id + " h1")
+      if (titulo) {
+        titulo.setAttribute("tabindex", "-1")
+        titulo.focus()
+      }
+    }
+
+    function statusHtml(status) {
+      if (status === "aguardando") return '<span class="status"><span class="ponto espera" aria-hidden="true"></span>Aguardando envio</span>'
+      if (status === "espera") return '<span class="status"><span class="ponto" aria-hidden="true"></span>Aguarde 8 minutos para poder revisar</span>'
+      return '<span class="status"><span class="ponto enviado" aria-hidden="true"></span>Enviado</span>'
+    }
+    function podeEnviar(status) { return status === "aguardando" }
+    function podeRevisar(status) { return status !== "espera" }
+
+    function renderLista() {
+      const busca = document.getElementById("busca").value.trim().toLowerCase()
+      const ativos = [...document.querySelectorAll('#filtros input:checked')].map((item) => item.value)
+      const visiveis = registros.filter((item) => {
+        const texto = (item.nome + " " + item.id).toLowerCase()
+        return texto.includes(busca) && ativos.includes(item.status)
+      })
+      document.getElementById("total-linhas").textContent = "Total de " + visiveis.length + (visiveis.length === 1 ? " linha" : " linhas")
+      document.getElementById("vazio").hidden = visiveis.length > 0
+      document.getElementById("linhas").innerHTML = visiveis.map((item) => {
+        const enviar = podeEnviar(item.status)
+        const revisar = podeRevisar(item.status)
+        return '<tr' + (item.id === destaque ? ' class="destaque"' : '') + '>' +
+          "<td>" + item.nome + "</td><td>" + item.id + "</td><td>" + item.quando + "</td><td>" + item.inicial + "</td><td>" + item.final + "</td><td>" + item.phaseout + "</td><td>" + statusHtml(item.status) + "</td>" +
+          '<td><div class="acoes">' +
+          '<button class="icone" type="button" data-acao="revisar" data-id="' + item.id + '"' + (revisar ? "" : " disabled") + ' aria-label="Revisar sortimento ' + item.id + '">Revisar</button>' +
+          '<button class="botao" type="button" data-acao="enviar" data-id="' + item.id + '"' + (enviar ? "" : " disabled") + '>Enviar sortimento</button>' +
+          "</div></td></tr>"
+      }).join("")
+    }
+
+    function renderStepper() {
+      document.getElementById("stepper").innerHTML = etapas.map((nome, indice) => {
+        const numero = indice + 1
+        const classe = numero < passo ? "feita" : numero === passo ? "atual" : ""
+        const marca = numero < passo ? "✓" : ""
+        return '<li class="' + classe + '"><div class="trilho"><span class="marca-etapa">' + marca + "</span></div><span>" + nome + "</span></li>"
+      }).join("")
+    }
+
+    function renderPasso() {
+      renderStepper()
+      const voltar = document.getElementById("voltar")
+      const avancar = document.getElementById("avancar")
+      voltar.hidden = passo === 1
+      avancar.textContent = passo === 4 ? "Criar parâmetros" : "Próximo"
+      const erro = document.getElementById("erro")
+      erro.hidden = true
+      erro.textContent = ""
+      const alvo = document.getElementById("passo")
+      if (passo === 1) {
+        alvo.innerHTML =
+          "<h2>1. Configurações iniciais</h2>" +
+          "<p>Bem-vindo ao Painel de Sortimento. Preencha os parâmetros para gerar uma nova simulação. O processo leva em média 8 minutos para gerar a BRT do Sortimento.</p>" +
+          '<div class="grade">' +
+          select("primeiro", "Primeiro Ciclo do Sortimento, formato AAAACC (ex: 202701)*", ciclos, rascunho.primeiro) +
+          select("ultimo", "Último Ciclo do Sortimento, formato AAAACC (ex: 202701)*", ciclos, rascunho.ultimo) +
+          select("data", "Data limite de aprovação (dd/mm/aaaa)*", datas, rascunho.data) +
+          select("phaseout", "Ciclo limite de PhaseOut*", phaseouts, rascunho.phaseout) +
+          "</div>" +
+          '<p class="aviso">Quantos ciclos de segurança devemos considerar antes do Phaseout? Por exemplo: se o Phaseout do SKU for em 202610 e definirmos 2 no campo, ele deixará de ser sortido a partir de 202608.</p>'
+      } else if (passo === 2) {
+        alvo.innerHTML = "<h2>2. Filtros Categorias</h2><p>Lista de categorias</p><div class='chips'>" +
+          categorias.map((nome) => {
+            const ativo = rascunho.categorias.includes(nome)
+            return '<button class="chip" type="button" data-categoria="' + nome + '" aria-pressed="' + ativo + '">' + nome + "</button>"
+          }).join("") +
+          "</div><p>Todas as categorias já selecionadas por padrão.</p>"
+      } else if (passo === 3) {
+        alvo.innerHTML = "<h2>3. Marcas-mãe Consideradas</h2><p>Marcas-mãe que serão sortidas por categoria, por padrão todas já vêm selecionadas.</p>" +
+          grupos.map(([titulo, lista]) => {
+            return "<h3>" + titulo + "</h3><div class='marcas'>" + lista.map((marca) => {
+              const chave = titulo + ":" + marca
+              return '<button class="marca-botao" type="button" data-marca="' + chave + '" aria-pressed="' + Boolean(rascunho.marcas[chave]) + '">' + marca + "</button>"
+            }).join("") + "</div>"
+          }).join("")
+      } else {
+        alvo.innerHTML = "<h2>4. Materias não considerados</h2><p>Informe as marcas de cada categoria que não serão consideradas.</p><div class='grade'>" +
+          excecoes.map(([id, rotulo]) => select("exc-" + id, rotulo, opcoesExcecao, rascunho.excecoes[id])).join("") +
+          "</div>"
+      }
+    }
+    function select(id, rotulo, lista, atual) {
+      return '<label class="campo" for="' + id + '">' + rotulo + '<select id="' + id + '" name="' + id + '">' + opcoes(lista, atual) + "</select></label>"
+    }
+    function lerPasso() {
+      if (passo === 1) {
+        rascunho.primeiro = document.getElementById("primeiro").value
+        rascunho.ultimo = document.getElementById("ultimo").value
+        rascunho.data = document.getElementById("data").value
+        rascunho.phaseout = document.getElementById("phaseout").value
+      } else if (passo === 4) {
+        excecoes.forEach(([id]) => { rascunho.excecoes[id] = document.getElementById("exc-" + id).value })
+      }
+    }
+    function validar() {
+      if (passo !== 1) return ""
+      if (!/^\d{6}$/.test(rascunho.primeiro) || !/^\d{6}$/.test(rascunho.ultimo)) {
+        return "Informe o primeiro e o último ciclo no formato AAAACC, por exemplo 202701."
+      }
+      if (Number(rascunho.ultimo) < Number(rascunho.primeiro)) {
+        return "O último ciclo precisa ser igual ou posterior ao primeiro."
+      }
+      if (rascunho.data === "0") return "Escolha a data limite de aprovação."
+      return ""
+    }
+    function criarRegistro() {
+      const id = String(1083500 + registros.length)
+      registros.unshift({
+        nome: "Nome usuário",
+        id,
+        quando: agora(),
+        inicial: rascunho.primeiro,
+        final: rascunho.ultimo,
+        phaseout: String(rascunho.phaseout).padStart(2, "0"),
+        status: "aguardando",
+        categorias: rascunho.categorias.slice(),
+        marcas: Object.assign({}, rascunho.marcas),
+        excecoes: Object.assign({}, rascunho.excecoes),
+        data: rascunho.data
+      })
+      destaque = id
+      rascunho = novoRascunho()
+      passo = 1
+      mostrar("tela-inicio")
+      renderLista()
+      anunciar("Parâmetros criados. O sortimento " + id + " está aguardando envio. Você pode revisar e depois enviar.")
+    }
+    function abrirRevisao(id) {
+      const item = registros.find((registro) => registro.id === id)
+      if (!item || !podeRevisar(item.status)) return
+      revisando = item
+      document.getElementById("resumo-parametros").textContent =
+        "Ciclo inicial " + item.inicial + ", ciclo final " + item.final + ", PhaseOut " + item.phaseout + (item.data ? ", data limite " + item.data : "") + "."
+      const enviar = document.getElementById("enviar-revisao")
+      enviar.disabled = !podeEnviar(item.status)
+      mostrar("tela-revisao")
+      anunciar("Detalhes do sortimento " + id)
+    }
+    function pedirConfirmacao(titulo, texto, rotulo, aoConfirmar) {
+      document.getElementById("confirma-titulo").textContent = titulo
+      document.getElementById("confirma-texto").textContent = texto
+      document.getElementById("confirma-sim").textContent = rotulo
+      const dialog = document.getElementById("confirma")
+      dialog.showModal()
+      dialog.aoConfirmar = aoConfirmar
+    }
+    function enviar(id) {
+      const item = registros.find((registro) => registro.id === id)
+      if (!item || !podeEnviar(item.status)) return
+      pedirConfirmacao("Enviar sortimento", "Enviar o sortimento " + id + " de " + item.nome + "?", "Enviar sortimento", () => {
+        item.status = "enviado"
+        renderLista()
+        if (!document.getElementById("tela-revisao").hidden) {
+          document.getElementById("enviar-revisao").disabled = true
+        }
+        mostrar("tela-inicio")
+        renderLista()
+        anunciar("Sortimento " + id + " enviado.")
+      })
+    }
+
+    document.getElementById("criar").addEventListener("click", () => {
+      passo = 1
+      rascunho = novoRascunho()
+      mostrar("tela-etapas")
+      renderPasso()
+      anunciar("Etapa 1, configurações iniciais")
+    })
+    document.getElementById("formulario").addEventListener("submit", (evento) => {
+      evento.preventDefault()
+      lerPasso()
+      const mensagem = validar()
+      const erro = document.getElementById("erro")
+      if (mensagem) {
+        erro.hidden = false
+        erro.textContent = mensagem
+        anunciar(mensagem)
+        return
+      }
+      if (passo < 4) {
+        passo += 1
+        renderPasso()
+        anunciar(etapas[passo - 1])
+      } else {
+        criarRegistro()
+      }
+    })
+    document.getElementById("voltar").addEventListener("click", () => {
+      lerPasso()
+      if (passo > 1) {
+        passo -= 1
+        renderPasso()
+        anunciar(etapas[passo - 1])
+      }
+    })
+    document.getElementById("cancelar").addEventListener("click", () => {
+      pedirConfirmacao("Cancelar parâmetros", "Os dados desta criação serão descartados.", "Descartar", () => {
+        rascunho = novoRascunho()
+        passo = 1
+        mostrar("tela-inicio")
+        anunciar("Criação cancelada.")
+      })
+    })
+    document.getElementById("passo").addEventListener("click", (evento) => {
+      const categoria = evento.target.closest("[data-categoria]")
+      if (categoria) {
+        const nome = categoria.dataset.categoria
+        const ativo = rascunho.categorias.includes(nome)
+        rascunho.categorias = ativo ? rascunho.categorias.filter((item) => item !== nome) : rascunho.categorias.concat(nome)
+        categoria.setAttribute("aria-pressed", String(!ativo))
+      }
+      const marca = evento.target.closest("[data-marca]")
+      if (marca) {
+        const chave = marca.dataset.marca
+        rascunho.marcas[chave] = !rascunho.marcas[chave]
+        marca.setAttribute("aria-pressed", String(rascunho.marcas[chave]))
+      }
+    })
+    document.getElementById("linhas").addEventListener("click", (evento) => {
+      const botao = evento.target.closest("[data-acao]")
+      if (!botao || botao.disabled) return
+      if (botao.dataset.acao === "revisar") abrirRevisao(botao.dataset.id)
+      if (botao.dataset.acao === "enviar") enviar(botao.dataset.id)
+    })
+    document.getElementById("busca").addEventListener("input", renderLista)
+    document.getElementById("buscar").addEventListener("click", () => {
+      renderLista()
+      document.getElementById("busca").focus()
+    })
+    document.getElementById("filtrar").addEventListener("click", () => {
+      const painel = document.getElementById("filtros")
+      const aberto = painel.classList.toggle("aberto")
+      document.getElementById("filtrar").setAttribute("aria-expanded", String(aberto))
+    })
+    document.getElementById("filtros").addEventListener("change", renderLista)
+    function irInicio() {
+      if (!document.getElementById("tela-etapas").hidden) {
+        document.getElementById("cancelar").click()
+        return
+      }
+      mostrar("tela-inicio")
+    }
+    document.getElementById("ir-inicio").addEventListener("click", irInicio)
+    document.getElementById("ir-gestao").addEventListener("click", irInicio)
+    document.getElementById("voltar-lista").addEventListener("click", () => mostrar("tela-inicio"))
+    document.getElementById("voltar-lista-2").addEventListener("click", () => mostrar("tela-inicio"))
+    document.getElementById("enviar-revisao").addEventListener("click", () => {
+      if (revisando) enviar(revisando.id)
+    })
+    document.getElementById("confirma-nao").addEventListener("click", () => document.getElementById("confirma").close())
+    document.getElementById("confirma-sim").addEventListener("click", () => {
+      const dialog = document.getElementById("confirma")
+      const acao = dialog.aoConfirmar
+      dialog.close()
+      if (acao) acao()
+    })
+
+    renderLista()
+  </script>
+</body>
+</html>
