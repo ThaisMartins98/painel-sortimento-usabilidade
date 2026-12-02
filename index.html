@@ -156,13 +156,56 @@
       color: var(--ink);
     }
     .campo select, .controle input { padding-right: 44px; }
-    .campo select {
+    .campo select, .multi-botao {
       appearance: none;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23555' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 16px center;
       background-size: 12px 8px;
     }
+    .multi { position: relative; }
+    .multi-botao {
+      width: 100%;
+      height: 48px;
+      text-align: left;
+      cursor: pointer;
+      font-weight: 400;
+      color: var(--ink);
+      border: 1px solid #d0d0d0;
+      border-radius: 4px;
+      padding: 0 44px 0 12px;
+      background-color: #fff;
+    }
+    .multi-lista {
+      position: absolute;
+      z-index: 30;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      margin: 0;
+      padding: 8px 0;
+      list-style: none;
+      background: #4a4a4a;
+      color: #fff;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      max-height: 280px;
+      overflow: auto;
+    }
+    .multi-lista button {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      color: #fff;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 400;
+      padding: 8px 16px;
+      cursor: pointer;
+    }
+    .multi-lista button[aria-selected="true"] { background: rgba(255, 255, 255, 0.14); }
+    .multi-lista button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
     .campo-data { position: relative; }
     .controle { position: relative; display: block; }
     .controle input { width: 100%; cursor: pointer; }
@@ -791,7 +834,7 @@
         <label class="check-novo"><input type="checkbox" id="so-novo"> Novo SKU <button class="ajuda" type="button" id="ajuda-novo" aria-label="Ajuda sobre Novo SKU">i</button></label>
         <span class="divisor" aria-hidden="true"></span>
         <button class="botao-sec botao-filtro" type="button" id="filtrar-detalhe" aria-expanded="false" aria-controls="gaveta-filtro">Filtrar <span class="selo" id="selo-filtro">2</span> <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 4h12M4 8h8M6 12h4" fill="none" stroke="#264fec" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-        <p class="exibindo" id="exibindo-sku">Exibindo <strong>20 linhas de 230</strong></p>
+        <p class="exibindo" id="exibindo-sku">Exibindo <strong>10 linhas de 230</strong></p>
       </div>
       <p id="vazio-sku" hidden>Nenhum SKU encontrado com esses filtros.</p>
       <div class="rolagem rolagem-sku" tabindex="0" aria-label="Tabela de SKUs, role para o lado para ver todas as colunas">
@@ -1045,7 +1088,7 @@
       const marcas = {}
       grupos.forEach(([titulo, lista]) => lista.forEach((marca) => { marcas[titulo + ":" + marca] = true }))
       const exc = {}
-      excecoes.forEach(([id, , valor]) => { exc[id] = valor })
+      excecoes.forEach(([id]) => { exc[id] = [] })
       return { primeiro: "", ultimo: "", data: "", phaseout: "", categorias: categorias.slice(), marcas, excecoes: exc }
     }
     function agora() {
@@ -1175,12 +1218,73 @@
           }).join("") + "</div>"
       } else {
         alvo.innerHTML = "<h2>4. Materias não considerados</h2><p class='intro'>Informe as marcas de cada categoria que não serão consideradas.</p><div class='grade'>" +
-          excecoes.map(([id, rotulo]) => select("exc-" + id, rotulo, opcoesPorExcecao[id], rascunho.excecoes[id])).join("") +
+          excecoes.map(([id, rotulo]) => multiSelect("exc-" + id, rotulo, opcoesPorExcecao[id], rascunho.excecoes[id])).join("") +
           "</div>"
       }
     }
     function select(id, rotulo, lista, atual) {
       return '<label class="campo" for="' + id + '">' + rotulo + '<select id="' + id + '" name="' + id + '">' + opcoes(lista, atual) + "</select></label>"
+    }
+    function textoMulti(escolhidos) {
+      if (!escolhidos.length) return "Selecionar"
+      const junto = escolhidos.join(", ")
+      if (junto.length > 36) return escolhidos.length + " selecionadas"
+      return junto
+    }
+    function multiSelect(id, rotulo, lista, atual) {
+      const escolhidos = Array.isArray(atual) ? atual : (atual ? [atual] : [])
+      const marcas = lista.filter(Boolean)
+      const itens = ['<li role="presentation"><button type="button" role="option" data-marca="" aria-selected="' + (escolhidos.length === 0) + '">' + (escolhidos.length === 0 ? "✓ " : "") + "Selecionar</button></li>"]
+        .concat(marcas.map((nome) => {
+          const on = escolhidos.includes(nome)
+          return '<li role="presentation"><button type="button" role="option" data-marca="' + nome.replace(/"/g, "&quot;") + '" aria-selected="' + on + '">' + (on ? "✓ " : "") + nome + "</button></li>"
+        })).join("")
+      return '<div class="campo multi" data-multi="' + id + '"><span id="' + id + '-rotulo">' + rotulo + '</span>' +
+        '<button class="multi-botao" type="button" id="' + id + '" aria-haspopup="listbox" aria-expanded="false" aria-controls="' + id + '-lista" data-valor="' + escolhidos.join("|") + '">' +
+        '<span class="multi-texto">' + textoMulti(escolhidos) + "</span></button>" +
+        '<ul class="multi-lista" id="' + id + '-lista" role="listbox" aria-multiselectable="true" aria-labelledby="' + id + '-rotulo" hidden>' + itens + "</ul></div>"
+    }
+    function fecharMultis() {
+      document.querySelectorAll(".multi-lista").forEach((lista) => {
+        lista.hidden = true
+        const botao = document.getElementById(lista.id.replace(/-lista$/, ""))
+        if (botao) botao.setAttribute("aria-expanded", "false")
+      })
+    }
+    function abrirMulti(id) {
+      fecharMultis()
+      const lista = document.getElementById(id + "-lista")
+      const botao = document.getElementById(id)
+      if (!lista || !botao) return
+      lista.hidden = false
+      botao.setAttribute("aria-expanded", "true")
+      const atual = lista.querySelector('[aria-selected="true"]') || lista.querySelector("button")
+      if (atual) atual.focus()
+    }
+    function pintarMulti(id) {
+      const escolhidos = rascunho.excecoes[id] || []
+      const botao = document.getElementById(id)
+      if (!botao) return
+      botao.querySelector(".multi-texto").textContent = textoMulti(escolhidos)
+      botao.dataset.valor = escolhidos.join("|")
+      document.querySelectorAll("#" + id + "-lista button").forEach((item) => {
+        const nome = item.dataset.marca
+        const on = nome ? escolhidos.includes(nome) : escolhidos.length === 0
+        item.setAttribute("aria-selected", String(on))
+        item.textContent = (on ? "✓ " : "") + (nome || "Selecionar")
+      })
+    }
+    function alternarMarca(id, nome) {
+      const chave = id.replace(/^exc-/, "")
+      const atual = Array.isArray(rascunho.excecoes[chave]) ? rascunho.excecoes[chave].slice() : []
+      if (!nome) rascunho.excecoes[chave] = []
+      else {
+        const indice = atual.indexOf(nome)
+        if (indice >= 0) atual.splice(indice, 1)
+        else atual.push(nome)
+        rascunho.excecoes[chave] = atual
+      }
+      pintarMulti(id)
     }
     function campoData() {
       const valor = rascunho.data || ""
@@ -1234,7 +1338,10 @@
         rascunho.data = document.getElementById("data").value
         rascunho.phaseout = document.getElementById("phaseout").value
       } else if (passo === 4) {
-        excecoes.forEach(([id]) => { rascunho.excecoes[id] = document.getElementById("exc-" + id).value })
+        excecoes.forEach(([id]) => {
+          const botao = document.getElementById("exc-" + id)
+          rascunho.excecoes[id] = botao && botao.dataset.valor ? botao.dataset.valor.split("|") : []
+        })
       }
     }
     function validar() {
@@ -1419,7 +1526,51 @@
       dica.style.left = area.left + area.width / 2 + "px"
       dica.style.top = area.top + "px"
     }
+    document.getElementById("passo").addEventListener("click", (evento) => {
+      const gatilho = evento.target.closest(".multi-botao")
+      if (gatilho) {
+        if (gatilho.getAttribute("aria-expanded") === "true") fecharMultis()
+        else abrirMulti(gatilho.id)
+        return
+      }
+      const opcao = evento.target.closest(".multi-lista button")
+      if (!opcao) return
+      alternarMarca(opcao.closest(".multi").dataset.multi, opcao.dataset.marca)
+    })
+    document.getElementById("passo").addEventListener("keydown", (evento) => {
+      const gatilho = evento.target.closest(".multi-botao")
+      if (gatilho && (evento.key === "ArrowDown" || evento.key === "Enter" || evento.key === " ")) {
+        evento.preventDefault()
+        if (gatilho.getAttribute("aria-expanded") === "true" && evento.key === "Escape") return
+        abrirMulti(gatilho.id)
+        return
+      }
+      if (gatilho && evento.key === "Escape") {
+        fecharMultis()
+        return
+      }
+      const opcao = evento.target.closest(".multi-lista button")
+      if (!opcao) return
+      const itens = [...opcao.closest(".multi-lista").querySelectorAll("button")]
+      const indice = itens.indexOf(opcao)
+      if (evento.key === "ArrowDown") {
+        evento.preventDefault()
+        itens[Math.min(itens.length - 1, indice + 1)].focus()
+      } else if (evento.key === "ArrowUp") {
+        evento.preventDefault()
+        itens[Math.max(0, indice - 1)].focus()
+      } else if (evento.key === "Enter" || evento.key === " ") {
+        evento.preventDefault()
+        alternarMarca(opcao.closest(".multi").dataset.multi, opcao.dataset.marca)
+      } else if (evento.key === "Escape") {
+        evento.preventDefault()
+        const id = opcao.closest(".multi").dataset.multi
+        fecharMultis()
+        document.getElementById(id).focus()
+      }
+    })
     document.addEventListener("click", (evento) => {
+      if (!evento.target.closest(".multi")) fecharMultis()
       const painel = document.getElementById("calendario")
       if (!painel || painel.hidden) return
       if (evento.target.closest("#calendario") || evento.target.closest("#abrir-calendario") || evento.target.id === "data") return
@@ -1566,7 +1717,7 @@
     let filtroAplicado = { etapa: "", data: "", sap: "", anterior: "", motivo: "", phaseIn: "", phaseOut: "", p: ["1"], m: ["1"], g: [] }
     let paginaSku = 1
     let ordemMae = ""
-    const porPagina = 20
+    const porPagina = 10
     function escapar(texto) {
       return String(texto).replace(/[&<>"]/g, (caractere) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[caractere]))
     }
