@@ -156,7 +156,7 @@
       color: var(--ink);
     }
     .campo select, .controle input { padding-right: 44px; }
-    .campo select, .multi-botao {
+    .campo select {
       appearance: none;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23555' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
@@ -164,48 +164,148 @@
       background-size: 12px 8px;
     }
     .multi { position: relative; }
+    .multi.aberto { z-index: 6; }
     .multi-botao {
       width: 100%;
-      height: 48px;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       text-align: left;
       cursor: pointer;
       font-weight: 400;
       color: var(--ink);
       border: 1px solid #d0d0d0;
       border-radius: 4px;
-      padding: 0 44px 0 12px;
-      background-color: #fff;
+      padding: 6px 12px 6px 8px;
+      background: #fff;
     }
-    .multi-lista {
+    .multi-botao[aria-expanded="true"] {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 1px var(--blue);
+    }
+    .multi-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+    .multi-chip {
+      background: #222;
+      color: #fff;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 14px;
+      line-height: 22px;
+      font-weight: 500;
+    }
+    .multi-vazio { font-size: 16px; padding-left: 4px; }
+    .multi-seta { width: 12px; height: 8px; flex: none; color: #333; }
+    .multi-botao[aria-expanded="true"] .multi-seta { transform: rotate(180deg); }
+    .multi-painel {
       position: absolute;
       z-index: 30;
       left: 0;
       right: 0;
       top: calc(100% + 4px);
-      margin: 0;
-      padding: 8px 0;
-      list-style: none;
-      background: #4a4a4a;
-      color: #fff;
+      background: #fff;
       border-radius: 8px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-      max-height: 280px;
-      overflow: auto;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+      padding: 16px;
     }
-    .multi-lista button {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      border: 0;
-      color: #fff;
-      font: inherit;
+    .multi-cabeca {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 12px;
       font-size: 16px;
-      font-weight: 400;
-      padding: 8px 16px;
+      font-weight: 700;
+    }
+    .multi-contagem {
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 4px;
+      background: var(--blue);
+      color: #fff;
+      display: inline-grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .multi-busca {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      border: 1px solid #d0d0d0;
+      border-radius: 4px;
+      padding: 0 12px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .multi-busca input {
+      flex: 1;
+      height: 100%;
+      border: 0;
+      padding: 0;
+      font-size: 16px;
+      background: transparent;
+      color: var(--ink);
+    }
+    .multi-busca input:focus { outline: none; }
+    .multi-busca:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .multi-busca svg { width: 18px; height: 18px; color: var(--blue); flex: none; }
+    .multi-acoes {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    .multi-acoes button {
+      background: none;
+      border: 0;
+      color: var(--blue);
+      padding: 0;
+      font: inherit;
       cursor: pointer;
     }
-    .multi-lista button[aria-selected="true"] { background: rgba(255, 255, 255, 0.14); }
-    .multi-lista button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+    .multi-acoes span { color: #c8c8c8; }
+    .multi-opcoes {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow: auto;
+    }
+    .multi-opcao label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid #e4e4e4;
+      border-radius: 4px;
+      padding: 10px 12px;
+      font-size: 16px;
+      font-weight: 400;
+      cursor: pointer;
+    }
+    .campo .multi-opcao input {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 2px;
+      accent-color: var(--blue);
+      flex: none;
+    }
+    .campo .multi-busca input {
+      height: 38px;
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      background: transparent;
+    }
     .campo-data { position: relative; }
     .controle { position: relative; display: block; }
     .controle input { width: 100%; cursor: pointer; }
@@ -1225,28 +1325,35 @@
     function select(id, rotulo, lista, atual) {
       return '<label class="campo" for="' + id + '">' + rotulo + '<select id="' + id + '" name="' + id + '">' + opcoes(lista, atual) + "</select></label>"
     }
-    function textoMulti(escolhidos) {
-      if (!escolhidos.length) return "Selecionar"
-      const junto = escolhidos.join(", ")
-      if (junto.length > 36) return escolhidos.length + " selecionadas"
-      return junto
+    function escapar(texto) {
+      return String(texto).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+    }
+    function chipsHtml(escolhidos) {
+      if (!escolhidos.length) return '<span class="multi-vazio">Selecionar</span>'
+      return escolhidos.map((nome) => '<span class="multi-chip">' + escapar(nome) + "</span>").join("")
     }
     function multiSelect(id, rotulo, lista, atual) {
       const escolhidos = Array.isArray(atual) ? atual : (atual ? [atual] : [])
       const marcas = lista.filter(Boolean)
-      const itens = ['<li role="presentation"><button type="button" role="option" data-marca="" aria-selected="' + (escolhidos.length === 0) + '">' + (escolhidos.length === 0 ? "✓ " : "") + "Selecionar</button></li>"]
-        .concat(marcas.map((nome) => {
-          const on = escolhidos.includes(nome)
-          return '<li role="presentation"><button type="button" role="option" data-marca="' + nome.replace(/"/g, "&quot;") + '" aria-selected="' + on + '">' + (on ? "✓ " : "") + nome + "</button></li>"
-        })).join("")
+      const itens = marcas.map((nome) => {
+        return '<li class="multi-opcao" data-marca="' + escapar(nome) + '"><label><input type="checkbox" value="' + escapar(nome) + '"' + (escolhidos.includes(nome) ? " checked" : "") + '> <span>' + escapar(nome) + "</span></label></li>"
+      }).join("")
       return '<div class="campo multi" data-multi="' + id + '"><span id="' + id + '-rotulo">' + rotulo + '</span>' +
-        '<button class="multi-botao" type="button" id="' + id + '" aria-haspopup="listbox" aria-expanded="false" aria-controls="' + id + '-lista" data-valor="' + escolhidos.join("|") + '">' +
-        '<span class="multi-texto">' + textoMulti(escolhidos) + "</span></button>" +
-        '<ul class="multi-lista" id="' + id + '-lista" role="listbox" aria-multiselectable="true" aria-labelledby="' + id + '-rotulo" hidden>' + itens + "</ul></div>"
+        '<button class="multi-botao" type="button" id="' + id + '" aria-haspopup="dialog" aria-expanded="false" aria-controls="' + id + '-lista" data-valor="' + escolhidos.map(escapar).join("|") + '">' +
+        '<span class="multi-chips">' + chipsHtml(escolhidos) + '</span>' +
+        '<svg class="multi-seta" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>' +
+        '<div class="multi-painel" id="' + id + '-lista" role="dialog" aria-labelledby="' + id + '-rotulo" hidden>' +
+        '<p class="multi-cabeca">Selecionar <span class="multi-contagem">' + escolhidos.length + "</span></p>" +
+        '<label class="multi-busca"><input type="search" placeholder="Busca" aria-label="Buscar em ' + escapar(rotulo) + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16.5 20 20.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></label>' +
+        '<div class="multi-acoes"><button type="button" data-acao-multi="todos">Selecionar todos</button><span aria-hidden="true">|</span><button type="button" data-acao-multi="limpar">Limpar</button></div>' +
+        '<ul class="multi-opcoes" role="listbox" aria-multiselectable="true">' + itens + "</ul></div></div>"
     }
     function fecharMultis() {
-      document.querySelectorAll(".multi-lista").forEach((lista) => {
+      document.querySelectorAll(".multi-painel").forEach((lista) => {
         lista.hidden = true
+        const caixa = lista.closest(".multi")
+        if (caixa) caixa.classList.remove("aberto")
         const botao = document.getElementById(lista.id.replace(/-lista$/, ""))
         if (botao) botao.setAttribute("aria-expanded", "false")
       })
@@ -1258,33 +1365,52 @@
       if (!lista || !botao) return
       lista.hidden = false
       botao.setAttribute("aria-expanded", "true")
-      const atual = lista.querySelector('[aria-selected="true"]') || lista.querySelector("button")
-      if (atual) atual.focus()
+      botao.closest(".multi").classList.add("aberto")
+      const busca = lista.querySelector(".multi-busca input")
+      if (busca) busca.focus()
     }
     function pintarMulti(id) {
-      const escolhidos = rascunho.excecoes[id] || []
+      const chave = id.replace(/^exc-/, "")
+      const escolhidos = rascunho.excecoes[chave] || []
       const botao = document.getElementById(id)
-      if (!botao) return
-      botao.querySelector(".multi-texto").textContent = textoMulti(escolhidos)
+      const painel = document.getElementById(id + "-lista")
+      if (!botao || !painel) return
+      botao.querySelector(".multi-chips").innerHTML = chipsHtml(escolhidos)
       botao.dataset.valor = escolhidos.join("|")
-      document.querySelectorAll("#" + id + "-lista button").forEach((item) => {
-        const nome = item.dataset.marca
-        const on = nome ? escolhidos.includes(nome) : escolhidos.length === 0
-        item.setAttribute("aria-selected", String(on))
-        item.textContent = (on ? "✓ " : "") + (nome || "Selecionar")
+      const contagem = painel.querySelector(".multi-contagem")
+      if (contagem) contagem.textContent = String(escolhidos.length)
+      painel.querySelectorAll(".multi-opcao input").forEach((item) => {
+        item.checked = escolhidos.includes(item.value)
       })
     }
     function alternarMarca(id, nome) {
       const chave = id.replace(/^exc-/, "")
       const atual = Array.isArray(rascunho.excecoes[chave]) ? rascunho.excecoes[chave].slice() : []
-      if (!nome) rascunho.excecoes[chave] = []
-      else {
-        const indice = atual.indexOf(nome)
-        if (indice >= 0) atual.splice(indice, 1)
-        else atual.push(nome)
-        rascunho.excecoes[chave] = atual
-      }
+      const indice = atual.indexOf(nome)
+      if (indice >= 0) atual.splice(indice, 1)
+      else atual.push(nome)
+      rascunho.excecoes[chave] = atual
       pintarMulti(id)
+    }
+    function selecionarVisiveis(id) {
+      const chave = id.replace(/^exc-/, "")
+      const painel = document.getElementById(id + "-lista")
+      const atual = new Set(rascunho.excecoes[chave] || [])
+      painel.querySelectorAll(".multi-opcao:not([hidden])").forEach((item) => atual.add(item.dataset.marca))
+      rascunho.excecoes[chave] = [...atual]
+      pintarMulti(id)
+    }
+    function limparMulti(id) {
+      const chave = id.replace(/^exc-/, "")
+      rascunho.excecoes[chave] = []
+      pintarMulti(id)
+    }
+    function filtrarMulti(id) {
+      const painel = document.getElementById(id + "-lista")
+      const termo = painel.querySelector(".multi-busca input").value.trim().toLowerCase()
+      painel.querySelectorAll(".multi-opcao").forEach((item) => {
+        item.hidden = termo !== "" && !item.dataset.marca.toLowerCase().includes(termo)
+      })
     }
     function campoData() {
       const valor = rascunho.data || ""
@@ -1533,25 +1659,43 @@
         else abrirMulti(gatilho.id)
         return
       }
-      const opcao = evento.target.closest(".multi-lista button")
-      if (!opcao) return
-      alternarMarca(opcao.closest(".multi").dataset.multi, opcao.dataset.marca)
+      const acao = evento.target.closest("[data-acao-multi]")
+      if (acao) {
+        const id = acao.closest(".multi").dataset.multi
+        if (acao.dataset.acaoMulti === "todos") selecionarVisiveis(id)
+        else limparMulti(id)
+      }
+    })
+    document.getElementById("passo").addEventListener("change", (evento) => {
+      const caixa = evento.target.closest(".multi-opcao input")
+      if (!caixa) return
+      alternarMarca(caixa.closest(".multi").dataset.multi, caixa.value)
+    })
+    document.getElementById("passo").addEventListener("input", (evento) => {
+      const busca = evento.target.closest(".multi-busca input")
+      if (!busca) return
+      filtrarMulti(busca.closest(".multi").dataset.multi)
     })
     document.getElementById("passo").addEventListener("keydown", (evento) => {
+      const multi = evento.target.closest(".multi")
+      if (multi && evento.key === "Escape") {
+        evento.preventDefault()
+        const id = multi.dataset.multi
+        fecharMultis()
+        document.getElementById(id).focus()
+        return
+      }
+      if (evento.target.closest(".multi-painel") && evento.key === "Enter") evento.preventDefault()
       const gatilho = evento.target.closest(".multi-botao")
       if (gatilho && (evento.key === "ArrowDown" || evento.key === "Enter" || evento.key === " ")) {
         evento.preventDefault()
-        if (gatilho.getAttribute("aria-expanded") === "true" && evento.key === "Escape") return
-        abrirMulti(gatilho.id)
+        if (gatilho.getAttribute("aria-expanded") === "true") fecharMultis()
+        else abrirMulti(gatilho.id)
         return
       }
-      if (gatilho && evento.key === "Escape") {
-        fecharMultis()
-        return
-      }
-      const opcao = evento.target.closest(".multi-lista button")
+      const opcao = evento.target.closest(".multi-opcao input")
       if (!opcao) return
-      const itens = [...opcao.closest(".multi-lista").querySelectorAll("button")]
+      const itens = [...opcao.closest(".multi-opcoes").querySelectorAll(".multi-opcao:not([hidden]) input")]
       const indice = itens.indexOf(opcao)
       if (evento.key === "ArrowDown") {
         evento.preventDefault()
@@ -1559,14 +1703,6 @@
       } else if (evento.key === "ArrowUp") {
         evento.preventDefault()
         itens[Math.max(0, indice - 1)].focus()
-      } else if (evento.key === "Enter" || evento.key === " ") {
-        evento.preventDefault()
-        alternarMarca(opcao.closest(".multi").dataset.multi, opcao.dataset.marca)
-      } else if (evento.key === "Escape") {
-        evento.preventDefault()
-        const id = opcao.closest(".multi").dataset.multi
-        fecharMultis()
-        document.getElementById(id).focus()
       }
     })
     document.addEventListener("click", (evento) => {
