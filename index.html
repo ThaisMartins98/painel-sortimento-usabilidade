@@ -429,6 +429,86 @@
       font-size: 14px;
       line-height: 20px;
     }
+    .cabeca-tabela { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .cabeca-tabela .total { margin: 0; }
+    .cortina {
+      position: fixed;
+      inset: 0;
+      background: rgba(1, 30, 56, 0.45);
+      z-index: 70;
+    }
+    .cortina[hidden], .gaveta[hidden] { display: none !important; }
+    .gaveta {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(420px, 100%);
+      background: #fff;
+      z-index: 71;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -8px 0 24px rgba(1, 30, 56, 0.16);
+    }
+    .gaveta-topo, .gaveta-rodape {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: #fff;
+    }
+    .gaveta-topo { border-bottom: 1px solid var(--line); }
+    .gaveta-topo h2 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; }
+    .fechar-gaveta {
+      width: 40px;
+      height: 40px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .gaveta-corpo { flex: 1; overflow: auto; padding: 0 20px 16px; }
+    .gaveta-rodape { border-top: 1px solid var(--line); justify-content: flex-end; gap: 12px; }
+    .secao-gaveta { border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+    .secao-gaveta > button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: none;
+      border: 0;
+      padding: 16px 0 8px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .rotulo-linha { display: flex; align-items: center; gap: 6px; }
+    .ajuda {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid var(--muted);
+      background: #fff;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 16px;
+      padding: 0;
+      cursor: pointer;
+    }
+    .par-filtro { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .gaveta .campo { margin-bottom: 16px; }
+    .grupo-check { margin: 0 0 12px; border: 0; padding: 0; min-inline-size: 0; }
+    .grupo-check p { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+    .grupo-check label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 400; margin: 0 0 8px; }
+    .grupo-check input { width: 16px; height: 16px; accent-color: var(--blue); }
     @media (max-width: 900px) {
       main, .trilha { padding-left: 16px; padding-right: 16px; }
       .grade, .grade-3, .metricas, .etapas { grid-template-columns: 1fr; }
@@ -555,7 +635,11 @@
           </article>
         </div>
       </div>
-      <p class="total">Total de 10 linhas exibidas neste protótipo</p>
+      <div class="cabeca-tabela">
+        <p class="total" id="total-skus">Total de 10 linhas</p>
+        <button class="botao-sec" type="button" id="filtrar-detalhe" aria-expanded="false" aria-controls="gaveta-filtro">Filtrar</button>
+      </div>
+      <p id="vazio-sku" hidden>Nenhum SKU encontrado com esses filtros.</p>
       <div class="rolagem" tabindex="0">
         <table>
           <caption class="sr">Itens do sortimento</caption>
@@ -563,22 +647,23 @@
             <tr>
               <th scope="col">Descrição do SKU</th>
               <th scope="col">Cód. material</th>
+              <th scope="col">Cód. material anterior</th>
+              <th scope="col">Cód. agrupador SAP</th>
               <th scope="col">Marca-mãe</th>
               <th scope="col">Submarca</th>
               <th scope="col">Família</th>
               <th scope="col">Linha</th>
+              <th scope="col">Etapa atual</th>
+              <th scope="col">Data da alteração</th>
+              <th scope="col">Motivo</th>
+              <th scope="col">Phase in</th>
+              <th scope="col">Phase out</th>
+              <th scope="col">P</th>
+              <th scope="col">M</th>
+              <th scope="col">G</th>
             </tr>
           </thead>
-          <tbody>
-            <tr><td>match shamp oi controlada 300ml</td><td>213101</td><td>O Boticário</td><td>Quasar</td><td>Classic</td><td>Regular</td></tr>
-            <tr><td>match condici oi controlada 300ml</td><td>213101</td><td>O Boticário</td><td>Celebre</td><td>Regular</td><td>Delete</td></tr>
-            <tr><td>ref celebre des col foug arom forc 100ml</td><td>213101</td><td>O Boticário</td><td>Match</td><td>Science crescimento</td><td>Cereja fas</td></tr>
-            <tr><td>ref nspa loc rad d h cpo amei dour 350ml</td><td>213101</td><td>O Boticário</td><td>Nativa SPA</td><td>Amendoa</td><td>Amoruda</td></tr>
-            <tr><td>floratta oi des cpo perf red v2 150ml</td><td>213101</td><td>O Boticário</td><td>Floratta</td><td>Red</td><td>Delete</td></tr>
-            <tr><td>glamour loc des hid cpo sec bl 200ml v2</td><td>213101</td><td>O Boticário</td><td>Glamour</td><td>Myriad</td><td>Cereja fas</td></tr>
-            <tr><td>ref quasar des col classic 100ml</td><td>213101</td><td>O Boticário</td><td>Quasar</td><td>Vision</td><td>Regular</td></tr>
-            <tr><td>match shamp oi controlada 300ml</td><td>213101</td><td>O Boticário</td><td>Match</td><td>Science crescimento</td><td>Cereja fas</td></tr>
-          </tbody>
+          <tbody id="linhas-sku"></tbody>
         </table>
       </div>
       <div class="rodape-form">
@@ -590,6 +675,145 @@
   <div id="aviso" class="sr" role="status" aria-live="polite"></div>
   <div id="tost" class="tost" role="status" aria-live="polite" hidden></div>
   <div id="dica" role="tooltip" hidden></div>
+  <div id="cortina-filtro" class="cortina" hidden></div>
+  <aside id="gaveta-filtro" class="gaveta" role="dialog" aria-modal="true" aria-labelledby="gaveta-titulo" hidden>
+    <div class="gaveta-topo">
+      <h2 id="gaveta-titulo">Filtrar</h2>
+      <button class="fechar-gaveta" type="button" id="fechar-gaveta" aria-label="Fechar filtros">×</button>
+    </div>
+    <div class="gaveta-corpo">
+      <section class="secao-gaveta">
+        <button type="button" id="secao-dados" aria-expanded="true" aria-controls="painel-dados">Dados gerais <span aria-hidden="true">⌃</span></button>
+        <div id="painel-dados">
+          <div class="campo">
+            <div class="rotulo-linha">
+              <label for="filtro-etapa">Etapa atual</label>
+              <button class="ajuda" type="button" data-ajuda="Fase em que o SKU está neste sortimento." aria-label="Ajuda sobre etapa atual">?</button>
+            </div>
+            <select id="filtro-etapa">
+              <option value="">Selecione</option>
+              <option>Inclusão</option>
+              <option>Alteração</option>
+              <option>Manutenção</option>
+              <option>Exclusão</option>
+            </select>
+          </div>
+          <div class="campo">
+            <div class="rotulo-linha">
+              <label for="filtro-data">Data da alteração</label>
+              <button class="ajuda" type="button" data-ajuda="Data da última alteração do SKU." aria-label="Ajuda sobre data da alteração">?</button>
+            </div>
+            <select id="filtro-data">
+              <option value="">Selecione</option>
+              <option>12/01/2027</option>
+              <option>18/01/2027</option>
+              <option>24/01/2027</option>
+              <option>02/02/2027</option>
+            </select>
+          </div>
+          <div class="campo">
+            <div class="rotulo-linha">
+              <label for="filtro-sap">Código agrupador SAP</label>
+              <button class="ajuda" type="button" data-ajuda="Código que agrupa o material no SAP." aria-label="Ajuda sobre código agrupador SAP">?</button>
+            </div>
+            <select id="filtro-sap">
+              <option value="">Selecione</option>
+              <option>450120</option>
+              <option>450188</option>
+              <option>450203</option>
+              <option>450311</option>
+            </select>
+          </div>
+          <div class="campo">
+            <div class="rotulo-linha">
+              <label for="filtro-anterior">Código material anterior</label>
+              <button class="ajuda" type="button" data-ajuda="Código do material antes da troca." aria-label="Ajuda sobre código material anterior">?</button>
+            </div>
+            <select id="filtro-anterior">
+              <option value="">Selecione</option>
+              <option>198441</option>
+              <option>198442</option>
+              <option>201902</option>
+              <option>205770</option>
+              <option>210014</option>
+            </select>
+          </div>
+          <div class="campo">
+            <div class="rotulo-linha">
+              <label for="filtro-motivo">Motivo da alteração</label>
+              <button class="ajuda" type="button" data-ajuda="Motivo registrado na última alteração." aria-label="Ajuda sobre motivo da alteração">?</button>
+            </div>
+            <select id="filtro-motivo">
+              <option value="">Selecione</option>
+              <option>Lançamento</option>
+              <option>Ajuste de sortimento</option>
+              <option>Troca de código</option>
+              <option>Phase out</option>
+            </select>
+          </div>
+        </div>
+      </section>
+      <section class="secao-gaveta">
+        <button type="button" id="secao-pipo" aria-expanded="true" aria-controls="painel-pipo">PIPO <span aria-hidden="true">⌃</span></button>
+        <div id="painel-pipo" class="par-filtro">
+          <div class="campo">
+            <div class="rotulo-linha">
+              <label for="filtro-phasein">Phase in</label>
+              <button class="ajuda" type="button" data-ajuda="Ciclo em que o SKU entra no sortimento." aria-label="Ajuda sobre phase in">?</button>
+            </div>
+            <select id="filtro-phasein">
+              <option value="">Selecione</option>
+              <option>202609</option>
+              <option>202610</option>
+              <option>202701</option>
+              <option>202702</option>
+            </select>
+          </div>
+          <div class="campo">
+            <div class="rotulo-linha">
+              <label for="filtro-phaseout">Phase out</label>
+              <button class="ajuda" type="button" data-ajuda="Ciclo em que o SKU sai do sortimento." aria-label="Ajuda sobre phase out">?</button>
+            </div>
+            <select id="filtro-phaseout">
+              <option value="">Selecione</option>
+              <option>202708</option>
+              <option>202709</option>
+              <option>202710</option>
+              <option>202711</option>
+              <option>202712</option>
+            </select>
+          </div>
+        </div>
+      </section>
+      <section class="secao-gaveta">
+        <button type="button" id="secao-sortimento" aria-expanded="true" aria-controls="painel-sortimento">Sortimento <span aria-hidden="true">⌃</span></button>
+        <div id="painel-sortimento">
+          <fieldset class="grupo-check">
+            <legend class="sr">Sortimento P</legend>
+            <p>Sortimento P</p>
+            <label><input type="checkbox" name="sort-p" value="1"> 1 (sortido)</label>
+            <label><input type="checkbox" name="sort-p" value="0"> 0 (não sortido)</label>
+          </fieldset>
+          <fieldset class="grupo-check">
+            <legend class="sr">Sortimento M</legend>
+            <p>Sortimento M</p>
+            <label><input type="checkbox" name="sort-m" value="1"> 1 (sortido)</label>
+            <label><input type="checkbox" name="sort-m" value="0"> 0 (não sortido)</label>
+          </fieldset>
+          <fieldset class="grupo-check">
+            <legend class="sr">Sortimento G</legend>
+            <p>Sortimento G</p>
+            <label><input type="checkbox" name="sort-g" value="1"> 1 (sortido)</label>
+            <label><input type="checkbox" name="sort-g" value="0"> 0 (não sortido)</label>
+          </fieldset>
+        </div>
+      </section>
+    </div>
+    <div class="gaveta-rodape">
+      <button class="botao-sec" type="button" id="limpar-filtros">Limpar filtros</button>
+      <button class="botao" type="button" id="aplicar-filtros">Aplicar filtros</button>
+    </div>
+  </aside>
   <dialog id="confirma">
     <h2 id="confirma-titulo"></h2>
     <p id="confirma-texto"></p>
@@ -1110,7 +1334,141 @@
       if (acao) acao()
     })
 
+    const skus = [
+      { desc: "match shamp oi controlada 300ml", material: "213101", anterior: "198441", sap: "450120", mae: "O Boticário", sub: "Quasar", familia: "Classic", linha: "Regular", etapa: "Inclusão", data: "12/01/2027", motivo: "Lançamento", phaseIn: "202701", phaseOut: "202710", p: "1", m: "1", g: "0" },
+      { desc: "match condici oi controlada 300ml", material: "213118", anterior: "198442", sap: "450120", mae: "O Boticário", sub: "Celebre", familia: "Regular", linha: "Delete", etapa: "Alteração", data: "18/01/2027", motivo: "Ajuste de sortimento", phaseIn: "202701", phaseOut: "202711", p: "1", m: "0", g: "1" },
+      { desc: "ref celebre des col foug arom forc 100ml", material: "220401", anterior: "201902", sap: "450188", mae: "O Boticário", sub: "Match", familia: "Science crescimento", linha: "Cereja fas", etapa: "Inclusão", data: "24/01/2027", motivo: "Lançamento", phaseIn: "202702", phaseOut: "202712", p: "0", m: "1", g: "1" },
+      { desc: "ref nspa loc rad d h cpo amei dour 350ml", material: "221010", anterior: "205770", sap: "450203", mae: "O Boticário", sub: "Nativa SPA", familia: "Amendoa", linha: "Amoruda", etapa: "Manutenção", data: "12/01/2027", motivo: "Ajuste de sortimento", phaseIn: "202610", phaseOut: "202709", p: "1", m: "1", g: "1" },
+      { desc: "floratta oi des cpo perf red v2 150ml", material: "230220", anterior: "198441", sap: "450311", mae: "O Boticário", sub: "Floratta", familia: "Red", linha: "Delete", etapa: "Exclusão", data: "02/02/2027", motivo: "Phase out", phaseIn: "202609", phaseOut: "202708", p: "0", m: "0", g: "1" },
+      { desc: "glamour loc des hid cpo sec bl 200ml v2", material: "230880", anterior: "201902", sap: "450188", mae: "O Boticário", sub: "Glamour", familia: "Myriad", linha: "Cereja fas", etapa: "Alteração", data: "18/01/2027", motivo: "Troca de código", phaseIn: "202701", phaseOut: "202710", p: "1", m: "0", g: "0" },
+      { desc: "ref quasar des col classic 100ml", material: "240015", anterior: "205770", sap: "450203", mae: "O Boticário", sub: "Quasar", familia: "Vision", linha: "Regular", etapa: "Inclusão", data: "24/01/2027", motivo: "Lançamento", phaseIn: "202702", phaseOut: "202711", p: "0", m: "1", g: "0" },
+      { desc: "match shamp oi controlada 300ml", material: "213155", anterior: "198442", sap: "450120", mae: "O Boticário", sub: "Match", familia: "Science crescimento", linha: "Cereja fas", etapa: "Manutenção", data: "02/02/2027", motivo: "Ajuste de sortimento", phaseIn: "202610", phaseOut: "202712", p: "1", m: "1", g: "1" },
+      { desc: "eudora make batom intense 3,6g", material: "251300", anterior: "210014", sap: "450311", mae: "Eudora", sub: "Intence", familia: "Lábios", linha: "Regular", etapa: "Alteração", data: "12/01/2027", motivo: "Troca de código", phaseIn: "202609", phaseOut: "202709", p: "0", m: "1", g: "1" },
+      { desc: "arbo des col 100ml", material: "260440", anterior: "210014", sap: "450188", mae: "O Boticário", sub: "Arbo", familia: "Classic", linha: "Regular", etapa: "Exclusão", data: "18/01/2027", motivo: "Phase out", phaseIn: "202610", phaseOut: "202708", p: "1", m: "0", g: "0" }
+    ]
+    function filtroVazio() {
+      return { etapa: "", data: "", sap: "", anterior: "", motivo: "", phaseIn: "", phaseOut: "", p: [], m: [], g: [] }
+    }
+    let filtroAplicado = filtroVazio()
+    function escapar(texto) {
+      return String(texto).replace(/[&<>"]/g, (caractere) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[caractere]))
+    }
+    function lerFiltro() {
+      const marcados = (nome) => [...document.querySelectorAll('#gaveta-filtro input[name="' + nome + '"]:checked')].map((item) => item.value)
+      return {
+        etapa: document.getElementById("filtro-etapa").value,
+        data: document.getElementById("filtro-data").value,
+        sap: document.getElementById("filtro-sap").value,
+        anterior: document.getElementById("filtro-anterior").value,
+        motivo: document.getElementById("filtro-motivo").value,
+        phaseIn: document.getElementById("filtro-phasein").value,
+        phaseOut: document.getElementById("filtro-phaseout").value,
+        p: marcados("sort-p"),
+        m: marcados("sort-m"),
+        g: marcados("sort-g")
+      }
+    }
+    function combina(sku, filtro) {
+      if (filtro.etapa && sku.etapa !== filtro.etapa) return false
+      if (filtro.data && sku.data !== filtro.data) return false
+      if (filtro.sap && sku.sap !== filtro.sap) return false
+      if (filtro.anterior && sku.anterior !== filtro.anterior) return false
+      if (filtro.motivo && sku.motivo !== filtro.motivo) return false
+      if (filtro.phaseIn && sku.phaseIn !== filtro.phaseIn) return false
+      if (filtro.phaseOut && sku.phaseOut !== filtro.phaseOut) return false
+      if (filtro.p.length && !filtro.p.includes(sku.p)) return false
+      if (filtro.m.length && !filtro.m.includes(sku.m)) return false
+      if (filtro.g.length && !filtro.g.includes(sku.g)) return false
+      return true
+    }
+    function renderSkus() {
+      const visiveis = skus.filter((sku) => combina(sku, filtroAplicado))
+      const corpo = document.getElementById("linhas-sku")
+      corpo.innerHTML = visiveis.map((sku) =>
+        "<tr><td>" + escapar(sku.desc) + "</td><td>" + sku.material + "</td><td>" + sku.anterior + "</td><td>" + sku.sap +
+        "</td><td>" + escapar(sku.mae) + "</td><td>" + escapar(sku.sub) + "</td><td>" + escapar(sku.familia) + "</td><td>" + escapar(sku.linha) +
+        "</td><td>" + escapar(sku.etapa) + "</td><td>" + sku.data + "</td><td>" + escapar(sku.motivo) + "</td><td>" + sku.phaseIn + "</td><td>" + sku.phaseOut +
+        "</td><td>" + sku.p + "</td><td>" + sku.m + "</td><td>" + sku.g + "</td></tr>"
+      ).join("")
+      document.getElementById("total-skus").textContent = "Total de " + visiveis.length + (visiveis.length === 1 ? " linha" : " linhas")
+      document.getElementById("vazio-sku").hidden = visiveis.length > 0
+    }
+    let focoAntesGaveta = null
+    function gavetaAberta() {
+      return !document.getElementById("gaveta-filtro").hidden
+    }
+    function abrirGaveta() {
+      document.getElementById("cortina-filtro").hidden = false
+      document.getElementById("gaveta-filtro").hidden = false
+      document.getElementById("filtrar-detalhe").setAttribute("aria-expanded", "true")
+      document.body.style.overflow = "hidden"
+      focoAntesGaveta = document.activeElement
+      document.getElementById("fechar-gaveta").focus()
+    }
+    function fecharGaveta() {
+      document.getElementById("cortina-filtro").hidden = true
+      document.getElementById("gaveta-filtro").hidden = true
+      document.getElementById("filtrar-detalhe").setAttribute("aria-expanded", "false")
+      document.body.style.overflow = ""
+      if (focoAntesGaveta && focoAntesGaveta.focus) focoAntesGaveta.focus()
+    }
+    function limparFormularioFiltro() {
+      ;["filtro-etapa", "filtro-data", "filtro-sap", "filtro-anterior", "filtro-motivo", "filtro-phasein", "filtro-phaseout"].forEach((id) => {
+        document.getElementById(id).value = ""
+      })
+      document.querySelectorAll("#gaveta-filtro input[type='checkbox']").forEach((item) => { item.checked = false })
+    }
+    document.getElementById("filtrar-detalhe").addEventListener("click", abrirGaveta)
+    document.getElementById("fechar-gaveta").addEventListener("click", fecharGaveta)
+    document.getElementById("cortina-filtro").addEventListener("click", fecharGaveta)
+    document.getElementById("limpar-filtros").addEventListener("click", () => {
+      limparFormularioFiltro()
+      filtroAplicado = filtroVazio()
+      renderSkus()
+      anunciar("Filtros limpos. Todas as linhas voltaram.")
+    })
+    document.getElementById("aplicar-filtros").addEventListener("click", () => {
+      filtroAplicado = lerFiltro()
+      renderSkus()
+      const total = document.getElementById("linhas-sku").children.length
+      fecharGaveta()
+      anunciar(total ? "Filtro aplicado. " + total + (total === 1 ? " linha na tabela." : " linhas na tabela.") : "Filtro aplicado. Nenhum SKU encontrado.")
+    })
+    document.querySelectorAll("#gaveta-filtro .secao-gaveta > button").forEach((botao) => {
+      botao.addEventListener("click", () => {
+        const painel = document.getElementById(botao.getAttribute("aria-controls"))
+        const aberto = botao.getAttribute("aria-expanded") !== "true"
+        botao.setAttribute("aria-expanded", String(aberto))
+        painel.hidden = !aberto
+        botao.querySelector("span").textContent = aberto ? "⌃" : "⌄"
+      })
+    })
+    document.querySelectorAll("#gaveta-filtro .ajuda").forEach((botao) => {
+      botao.addEventListener("click", () => anunciar(botao.dataset.ajuda))
+    })
+    document.addEventListener("keydown", (evento) => {
+      if (!gavetaAberta()) return
+      if (evento.key === "Escape") {
+        evento.preventDefault()
+        fecharGaveta()
+        return
+      }
+      if (evento.key !== "Tab") return
+      const focaveis = [...document.getElementById("gaveta-filtro").querySelectorAll("button, select, input")].filter((item) => !item.closest("[hidden]"))
+      if (!focaveis.length) return
+      const primeiro = focaveis[0]
+      const ultimo = focaveis[focaveis.length - 1]
+      if (evento.shiftKey && document.activeElement === primeiro) {
+        evento.preventDefault()
+        ultimo.focus()
+      } else if (!evento.shiftKey && document.activeElement === ultimo) {
+        evento.preventDefault()
+        primeiro.focus()
+      }
+    })
+
     renderLista()
+    renderSkus()
   </script>
 </body>
 </html>
