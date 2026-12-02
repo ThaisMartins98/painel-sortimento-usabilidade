@@ -289,6 +289,7 @@
       padding: 24px;
       margin-top: 12px;
     }
+    .cartao-sombra { box-shadow: 0 1px 4px rgba(1, 30, 56, 0.08); }
     .cartao-etapa { min-height: 640px; display: flex; flex-direction: column; }
     #passo { flex: 1; }
     .etapas { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; margin: 0; padding: 8px 8px 0; }
@@ -409,32 +410,84 @@
     .metrica { padding: 8px 8px 0; }
     .metrica h2 { font-size: 28px; font-weight: 500; margin: 0; }
     .metrica p { margin: 4px 0; font-size: 14px; color: var(--suave); }
-    .barra-metrica { height: 8px; background: #d5dde6; border-radius: 99px; overflow: hidden; display: flex; }
+    .barra-metrica { height: 6px; background: #d5dde6; border-radius: 99px; overflow: hidden; display: flex; }
     .barra-metrica span { display: block; height: 100%; }
-    .pins { display: flex; gap: 8px; margin: 8px 0 6px; }
-    .pin { color: #fff; border-radius: 4px; padding: 1px 6px; font-size: 12px; font-weight: 600; line-height: 16px; }
+    .trilho { position: relative; height: 32px; margin: 20px 4px 0; }
+    .trilho .barra-metrica { position: absolute; left: 0; right: 8px; top: 13px; margin: 0; }
+    .pin {
+      position: absolute;
+      top: 4px;
+      transform: translateX(-50%);
+      z-index: 1;
+      color: #fff;
+      border-radius: 4px;
+      padding: 0 6px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 18px;
+      white-space: nowrap;
+    }
+    .pin.p100 { left: 32%; } .pin.p45 { left: 78%; } .pin.p10 { left: 96%; }
+    .pin.m90 { left: 30%; } .pin.m53 { left: 80%; }
+    .pin.g110 { left: 32%; } .pin.g40 { left: 78%; } .pin.g7 { left: 96%; }
     .pin.verde, .trecho.verde { background: #0f6e56; }
     .pin.roxo, .trecho.roxo { background: #5b2a86; }
     .pin.cinza, .trecho.cinza { background: #8a8a8a; }
     .pin.vermelho, .trecho.vermelho { background: #d92d20; }
     .w63 { width: 63%; } .w69 { width: 69%; } .w31 { width: 31%; } .w37 { width: 37%; }
     .w70 { width: 70%; } .w25 { width: 25%; } .w5 { width: 5%; }
-    .escala { text-align: right; margin: 4px 0 0; font-size: 12px; color: var(--muted); }
-    .alerta-sku { color: #d92d20; font-size: 12px; line-height: 16px; margin: 6px 0 0; }
-    .ver-metricas { display: flex; justify-content: center; margin-top: 12px; }
+    .rodape-metrica { display: flex; align-items: flex-start; justify-content: flex-end; gap: 12px; min-height: 18px; margin-top: 2px; }
+    .escala { margin: 0; font-size: 12px; color: var(--muted); text-align: right; }
+    .alerta-sku { margin: 0 auto 0 0; color: #d92d20; font-size: 12px; line-height: 16px; }
+    .ver-metricas { display: flex; justify-content: center; margin-top: 16px; }
+    #ver-metricas { height: 36px; border-radius: 8px; }
     .metricas-extra { margin-top: 12px; background: #f7f7f7; border-radius: 8px; padding: 12px 16px; }
     .metricas-extra p { margin: 0 0 4px; color: var(--ink); }
     .legenda { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: var(--ink); }
     .legenda span { display: inline-flex; align-items: center; gap: 6px; }
-    .barra-sku { background: #f3f3f3; border-radius: 8px; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 8px 0 12px; }
+    .barra-sku { background: #f3f3f3; border-radius: 4px; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 8px 0 12px; }
+    .barra-sku .busca { width: 280px; }
+    .barra-sku .busca input, .barra-sku .botao-busca { height: 40px; }
     .rotulo-busca { font-size: 14px; color: var(--ink); }
     .check-novo { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+    .check-novo input { width: 16px; height: 16px; accent-color: var(--blue); }
     .botao-filtro { display: inline-flex; align-items: center; gap: 8px; height: 40px; }
     .selo { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--blue); color: #fff; font-size: 12px; line-height: 18px; }
-    .exibindo { margin-left: auto; font-size: 14px; }
-    .tabela-sku { min-width: 2800px; }
-    .tabela-sku td:first-child { white-space: normal; min-width: 240px; }
+    .exibindo { margin: 0; font-size: 14px; color: var(--ink); }
+    .rolagem-sku {
+      overflow-x: scroll;
+      overflow-y: hidden;
+      max-width: 100%;
+      width: 100%;
+      background: #fff;
+      scrollbar-color: #8a8a8a #eeeeee;
+    }
+    .rolagem-sku::-webkit-scrollbar { height: 12px; }
+    .rolagem-sku::-webkit-scrollbar-track { background: #eeeeee; }
+    .rolagem-sku::-webkit-scrollbar-thumb { background: #8a8a8a; border-radius: 6px; }
+    .tabela-sku { width: max-content; min-width: max-content; table-layout: auto; }
     .tabela-sku th, .tabela-sku td { white-space: nowrap; }
+    .tabela-sku th:nth-child(1), .tabela-sku td:nth-child(1) { min-width: 280px; }
+    .tabela-sku th:nth-child(2), .tabela-sku td:nth-child(2) { min-width: 140px; }
+    .tabela-sku th:nth-child(3), .tabela-sku td:nth-child(3) { min-width: 180px; }
+    .tabela-sku th:nth-child(4), .tabela-sku td:nth-child(4) { min-width: 180px; }
+    .tabela-sku th:nth-child(5), .tabela-sku td:nth-child(5) { min-width: 170px; }
+    .tabela-sku th:nth-child(6), .tabela-sku td:nth-child(6) { min-width: 140px; }
+    .tabela-sku th:nth-child(7), .tabela-sku td:nth-child(7) { min-width: 190px; }
+    .tabela-sku th:nth-child(8), .tabela-sku td:nth-child(8) { min-width: 130px; }
+    .tabela-sku th:nth-child(9), .tabela-sku td:nth-child(9) { min-width: 140px; }
+    .tabela-sku th:nth-child(10), .tabela-sku td:nth-child(10) { min-width: 220px; }
+    .tabela-sku th:nth-child(11), .tabela-sku td:nth-child(11) { min-width: 120px; }
+    .tabela-sku th:nth-child(12), .tabela-sku td:nth-child(12) { min-width: 150px; }
+    .tabela-sku th:nth-child(13), .tabela-sku td:nth-child(13) { min-width: 210px; }
+    .tabela-sku th:nth-child(14), .tabela-sku td:nth-child(14) { min-width: 140px; }
+    .tabela-sku th:nth-child(15), .tabela-sku td:nth-child(15) { min-width: 110px; }
+    .tabela-sku th:nth-child(16), .tabela-sku td:nth-child(16) { min-width: 160px; }
+    .tabela-sku th:nth-child(17), .tabela-sku td:nth-child(17) { min-width: 120px; }
+    .tabela-sku th:nth-child(18), .tabela-sku td:nth-child(18) { min-width: 140px; }
+    .tabela-sku th:nth-child(19), .tabela-sku td:nth-child(19) { min-width: 130px; }
+    .tabela-sku th:nth-child(20), .tabela-sku td:nth-child(20) { min-width: 170px; }
+    .tabela-sku th:nth-child(21), .tabela-sku td:nth-child(21) { min-width: 190px; }
     .ordenar { background: none; border: 0; color: #fff; font: inherit; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; padding: 0; }
     .pilula { display: inline-block; background: var(--blue); color: #fff; border-radius: 4px; padding: 2px 10px; font-size: 12px; line-height: 18px; }
     .celula-marca, .com-estrela { display: inline-flex; align-items: center; gap: 8px; }
@@ -639,29 +692,42 @@
           <p class="apoio">Revise os detalhes do sortimento antes de enviar.</p>
         </div>
       </div>
-      <div class="cartao">
+      <div class="cartao cartao-sombra">
         <div class="metricas" aria-label="Simulador de tamanhos">
           <article class="metrica">
             <h2>P</h2>
             <p>Pequeno</p>
-            <div class="pins" aria-hidden="true"><span class="pin verde">100</span><span class="pin roxo">45</span><span class="pin cinza">-10</span></div>
-            <div class="barra-metrica" aria-hidden="true"><span class="trecho verde w69"></span><span class="trecho roxo w31"></span></div>
-            <p class="escala">145</p>
+            <div class="trilho">
+              <div class="barra-metrica" aria-hidden="true"><span class="trecho verde w69"></span><span class="trecho roxo w31"></span></div>
+              <span class="pin verde p100">100</span>
+              <span class="pin roxo p45">45</span>
+              <span class="pin cinza p10">-10</span>
+            </div>
+            <div class="rodape-metrica"><p class="escala">145</p></div>
           </article>
           <article class="metrica">
             <h2>M</h2>
             <p>Médio</p>
-            <div class="pins" aria-hidden="true"><span class="pin verde">90</span><span class="pin roxo">53</span></div>
-            <div class="barra-metrica" aria-hidden="true"><span class="trecho verde w63"></span><span class="trecho roxo w37"></span></div>
-            <p class="escala">143</p>
+            <div class="trilho">
+              <div class="barra-metrica" aria-hidden="true"><span class="trecho verde w63"></span><span class="trecho roxo w37"></span></div>
+              <span class="pin verde m90">90</span>
+              <span class="pin roxo m53">53</span>
+            </div>
+            <div class="rodape-metrica"><p class="escala">143</p></div>
           </article>
           <article class="metrica">
             <h2>G</h2>
             <p>Grande</p>
-            <div class="pins" aria-hidden="true"><span class="pin verde">110</span><span class="pin roxo">40</span><span class="pin vermelho">+7</span></div>
-            <div class="barra-metrica" aria-hidden="true"><span class="trecho verde w70"></span><span class="trecho roxo w25"></span><span class="trecho vermelho w5"></span></div>
-            <p class="alerta-sku">Extrapolação de 7 SKUs acima do limite</p>
-            <p class="escala">143</p>
+            <div class="trilho">
+              <div class="barra-metrica" aria-hidden="true"><span class="trecho verde w70"></span><span class="trecho roxo w25"></span><span class="trecho vermelho w5"></span></div>
+              <span class="pin verde g110">110</span>
+              <span class="pin roxo g40">40</span>
+              <span class="pin vermelho g7">+7</span>
+            </div>
+            <div class="rodape-metrica">
+              <p class="alerta-sku">▲ Extrapolação de 7 SKUs acima do limite</p>
+              <p class="escala">143</p>
+            </div>
           </article>
         </div>
         <div class="ver-metricas">
@@ -678,7 +744,7 @@
         <p class="legenda">
           <span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="#264fec" d="M8 1.2 9.9 5.5l4.7.4-3.6 3.1.9 4.6L8 11.4 4.1 13.6l.9-4.6L1.4 5.9l4.7-.4z"/></svg> Novo SKU</span>
           <span aria-hidden="true">|</span>
-          <span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="#e07a14" d="M2 11.5V14h2.5l7.4-7.4-2.5-2.5zM13.7 4.8a.7.7 0 0 0 0-1L12.2 2.3a.7.7 0 0 0-1 0L10 3.5l2.5 2.5z"/></svg> SKUs alterados</span>
+          <span>SKUs alterados</span>
         </p>
       </div>
       <div class="barra-sku">
@@ -689,12 +755,12 @@
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="#fff" stroke-width="2"/><path d="M14.5 14.5 20 20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
           </button>
         </div>
-        <label class="check-novo"><input type="checkbox" id="so-novo"> Novo SKU <button class="ajuda" type="button" id="ajuda-novo" aria-label="Ajuda sobre Novo SKU">?</button></label>
+        <label class="check-novo"><input type="checkbox" id="so-novo"> Novo SKU <button class="ajuda" type="button" id="ajuda-novo" aria-label="Ajuda sobre Novo SKU">i</button></label>
         <button class="botao-sec botao-filtro" type="button" id="filtrar-detalhe" aria-expanded="false" aria-controls="gaveta-filtro">Filtrar <span class="selo" id="selo-filtro">2</span> <span aria-hidden="true">⌄</span></button>
-        <p class="exibindo" id="exibindo-sku">Exibindo <strong>20</strong> linhas de 230</p>
+        <p class="exibindo" id="exibindo-sku">Exibindo <strong>20</strong> linhas de <strong>230</strong></p>
       </div>
       <p id="vazio-sku" hidden>Nenhum SKU encontrado com esses filtros.</p>
-      <div class="rolagem" tabindex="0" aria-label="Tabela de SKUs, role para o lado para ver todas as colunas">
+      <div class="rolagem rolagem-sku" tabindex="0" aria-label="Tabela de SKUs, role para o lado para ver todas as colunas">
         <table class="tabela-sku">
           <caption class="sr">Itens do sortimento</caption>
           <thead>
@@ -1541,7 +1607,7 @@
         "</td><td>" + sku.qtd + "</td><td>" + sku.custo + "</td><td>" + sku.precoUn + "</td><td>" + sku.precoCusto + "</td></tr>"
       ).join("")
       document.getElementById("total-skus").textContent = "Total de " + lista.length + (lista.length === 1 ? " linha" : " linhas")
-      document.getElementById("exibindo-sku").innerHTML = "Exibindo <strong>" + pagina.length + "</strong> linhas de " + lista.length
+      document.getElementById("exibindo-sku").innerHTML = "Exibindo <strong>" + pagina.length + "</strong> linhas de <strong>" + lista.length + "</strong>"
       document.getElementById("vazio-sku").hidden = lista.length > 0
       const selo = document.getElementById("selo-filtro")
       const ativos = contarFiltros(filtroAplicado)
