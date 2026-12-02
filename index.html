@@ -151,10 +151,65 @@
       height: 48px;
       border: 1px solid #d0d0d0;
       border-radius: 4px;
-      padding: 0 12px;
+      padding: 0 44px 0 12px;
       background: #fff;
       color: var(--ink);
     }
+    .campo select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23555' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      background-size: 12px 8px;
+    }
+    .campo-data { position: relative; }
+    .controle { position: relative; display: block; }
+    .controle input { width: 100%; cursor: pointer; }
+    .controle input::placeholder { color: var(--ink); opacity: 1; }
+    .icone-campo {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border: 0;
+      background: transparent;
+      color: #5a6570;
+      padding: 0;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .icone-campo svg { width: 18px; height: 18px; }
+    .calendario {
+      position: absolute;
+      z-index: 6;
+      top: 78px;
+      left: 0;
+      width: 312px;
+      background: #fff;
+      border: 1px solid #d0d0d0;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(1, 30, 56, 0.16);
+      padding: 12px;
+    }
+    .calendario-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .calendario-topo strong { font-size: 16px; font-weight: 600; text-transform: capitalize; }
+    .calendario-topo button, .dia {
+      border: 0;
+      background: transparent;
+      font: inherit;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .calendario-topo button { width: 32px; height: 32px; color: var(--blue); }
+    .grade-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+    .semana { text-align: center; font-size: 12px; color: var(--muted); padding: 4px 0; }
+    .dia { height: 36px; }
+    .dia:hover { background: #eef2ff; }
+    .dia[aria-pressed="true"] { background: var(--blue); color: #fff; }
+    .dia:disabled { color: transparent; cursor: default; }
     .busca { display: flex; align-items: center; width: 360px; max-width: 100%; }
     .busca input { width: 100%; border-radius: 4px 0 0 4px; border-right: 0; }
     .botao-busca {
@@ -551,9 +606,11 @@
       ["pfem", "Marcas de perfumaria fem. sempre sortidas (Fora do cálculo)", ""],
       ["pmasc", "Marcas de perfumaria masc. sempre sortidas (Fora do cálculo)", ""]
     ]
-    const ciclos = ["0", "202609", "202610", "202611", "202612", "202701", "202702", "202703", "202710", "202711", "202712"]
-    const datas = ["0", "15/01/2027", "24/01/2027", "31/01/2027", "15/02/2027", "28/02/2027"]
-    const phaseouts = ["0", "1", "2", "3"]
+    const ciclos = ["", "202609", "202610", "202611", "202612", "202701", "202702", "202703", "202710", "202711", "202712"]
+    const phaseouts = ["", "0", "1", "2", "3"]
+    const meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+    let mesCalendario = new Date().getMonth()
+    let anoCalendario = new Date().getFullYear()
     const opcoesExcecao = ["", "0", "bot", "eud", "nina", "qdb"]
 
     const registros = [
@@ -583,7 +640,7 @@
       grupos.forEach(([titulo, lista]) => lista.forEach((marca) => { marcas[titulo + ":" + marca] = true }))
       const exc = {}
       excecoes.forEach(([id, , valor]) => { exc[id] = valor })
-      return { primeiro: "0", ultimo: "0", data: "0", phaseout: "0", categorias: categorias.slice(), marcas, excecoes: exc }
+      return { primeiro: "", ultimo: "", data: "", phaseout: "", categorias: categorias.slice(), marcas, excecoes: exc }
     }
     function agora() {
       const data = new Date()
@@ -683,7 +740,7 @@
           '<div class="grade">' +
           select("primeiro", "Primeiro Ciclo do Sortimento, formato AAAACC (ex: 202701)*", ciclos, rascunho.primeiro) +
           select("ultimo", "Último Ciclo do Sortimento, formato AAAACC (ex: 202701)*", ciclos, rascunho.ultimo) +
-          select("data", "Data limite de aprovação (dd/mm/aaaa)*", datas, rascunho.data) +
+          campoData() +
           select("phaseout", "Ciclo limite de PhaseOut*", phaseouts, rascunho.phaseout) +
           "</div>" +
           '<p class="aviso">Quantos ciclos de segurança devemos considerar antes do Phaseout? Por exemplo: se o Phaseout do SKU for em 202610 e definirmos 2 no campo, ele deixará de ser sortido a partir de 202608.</p>'
@@ -711,6 +768,51 @@
     function select(id, rotulo, lista, atual) {
       return '<label class="campo" for="' + id + '">' + rotulo + '<select id="' + id + '" name="' + id + '">' + opcoes(lista, atual) + "</select></label>"
     }
+    function campoData() {
+      const valor = rascunho.data || ""
+      return '<div class="campo campo-data"><label for="data">Data limite de aprovação (dd/mm/aaaa)*</label>' +
+        '<span class="controle"><input id="data" name="data" type="text" readonly placeholder="Selecionar" value="' + valor + '">' +
+        '<button class="icone-campo" type="button" id="abrir-calendario" aria-label="Abrir calendário" aria-expanded="false" aria-controls="calendario">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>' +
+        "</button></span>" +
+        '<div class="calendario" id="calendario" hidden role="dialog" aria-label="Calendário"></div></div>'
+    }
+    function desenharCalendario() {
+      const painel = document.getElementById("calendario")
+      if (!painel) return
+      const primeiro = new Date(anoCalendario, mesCalendario, 1).getDay()
+      const quantidade = new Date(anoCalendario, mesCalendario + 1, 0).getDate()
+      const escolhida = rascunho.data
+      let dias = ""
+      for (let i = 0; i < primeiro; i += 1) dias += '<button class="dia" type="button" disabled tabindex="-1"></button>'
+      for (let dia = 1; dia <= quantidade; dia += 1) {
+        const texto = String(dia).padStart(2, "0") + "/" + String(mesCalendario + 1).padStart(2, "0") + "/" + anoCalendario
+        dias += '<button class="dia" type="button" data-dia="' + texto + '" aria-pressed="' + (texto === escolhida) + '">' + dia + "</button>"
+      }
+      painel.innerHTML = '<div class="calendario-topo"><button type="button" data-mes="-1" aria-label="Mês anterior">‹</button><strong>' +
+        meses[mesCalendario] + " " + anoCalendario + '</strong><button type="button" data-mes="1" aria-label="Próximo mês">›</button></div>' +
+        '<div class="grade-dias"><span class="semana">D</span><span class="semana">S</span><span class="semana">T</span><span class="semana">Q</span><span class="semana">Q</span><span class="semana">S</span><span class="semana">S</span>' +
+        dias + "</div>"
+    }
+    function abrirCalendario() {
+      const painel = document.getElementById("calendario")
+      const botao = document.getElementById("abrir-calendario")
+      if (!painel || !botao) return
+      if (rascunho.data && rascunho.data.includes("/")) {
+        const partes = rascunho.data.split("/")
+        mesCalendario = Number(partes[1]) - 1
+        anoCalendario = Number(partes[2])
+      }
+      desenharCalendario()
+      painel.hidden = false
+      botao.setAttribute("aria-expanded", "true")
+    }
+    function fecharCalendario() {
+      const painel = document.getElementById("calendario")
+      const botao = document.getElementById("abrir-calendario")
+      if (painel) painel.hidden = true
+      if (botao) botao.setAttribute("aria-expanded", "false")
+    }
     function lerPasso() {
       if (passo === 1) {
         rascunho.primeiro = document.getElementById("primeiro").value
@@ -729,7 +831,8 @@
       if (Number(rascunho.ultimo) < Number(rascunho.primeiro)) {
         return "O último ciclo precisa ser igual ou posterior ao primeiro."
       }
-      if (rascunho.data === "0") return "Escolha a data limite de aprovação."
+      if (!rascunho.data) return "Escolha a data limite de aprovação."
+      if (rascunho.phaseout === "") return "Escolha o ciclo limite de PhaseOut."
       return ""
     }
     function criarRegistro() {
@@ -831,6 +934,27 @@
       })
     })
     document.getElementById("passo").addEventListener("click", (evento) => {
+      if (evento.target.closest("#abrir-calendario") || evento.target.id === "data") {
+        const painel = document.getElementById("calendario")
+        if (painel && !painel.hidden && evento.target.closest("#abrir-calendario")) fecharCalendario()
+        else abrirCalendario()
+        return
+      }
+      const mudaMes = evento.target.closest("[data-mes]")
+      if (mudaMes) {
+        mesCalendario += Number(mudaMes.dataset.mes)
+        if (mesCalendario < 0) { mesCalendario = 11; anoCalendario -= 1 }
+        if (mesCalendario > 11) { mesCalendario = 0; anoCalendario += 1 }
+        desenharCalendario()
+        return
+      }
+      const dia = evento.target.closest("[data-dia]")
+      if (dia) {
+        rascunho.data = dia.dataset.dia
+        document.getElementById("data").value = rascunho.data
+        fecharCalendario()
+        return
+      }
       const categoria = evento.target.closest("[data-categoria]")
       if (categoria) {
         const nome = categoria.dataset.categoria
@@ -881,6 +1005,12 @@
       dica.style.left = area.left + area.width / 2 + "px"
       dica.style.top = area.top + "px"
     }
+    document.addEventListener("click", (evento) => {
+      const painel = document.getElementById("calendario")
+      if (!painel || painel.hidden) return
+      if (evento.target.closest("#calendario") || evento.target.closest("#abrir-calendario") || evento.target.id === "data") return
+      fecharCalendario()
+    })
     document.getElementById("linhas").addEventListener("mouseover", (evento) => posicionarDica(evento.target))
     document.getElementById("linhas").addEventListener("mouseout", (evento) => {
       if (!evento.relatedTarget || !evento.relatedTarget.closest("[data-dica]")) dica.hidden = true
