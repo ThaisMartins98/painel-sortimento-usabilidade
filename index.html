@@ -151,10 +151,11 @@
       height: 48px;
       border: 1px solid #d0d0d0;
       border-radius: 4px;
-      padding: 0 44px 0 12px;
+      padding: 0 12px;
       background: #fff;
       color: var(--ink);
     }
+    .campo select, .controle input { padding-right: 44px; }
     .campo select {
       appearance: none;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23555' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -415,6 +416,19 @@
     dialog { border: 0; border-radius: 12px; padding: 24px; max-width: 440px; }
     dialog::backdrop { background: rgba(7, 30, 54, 0.45); }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .tost {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 60;
+      background: #011e38;
+      color: #fff;
+      padding: 14px 18px;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(1, 30, 56, 0.22);
+      font-size: 14px;
+      line-height: 20px;
+    }
     @media (max-width: 900px) {
       main, .trilha { padding-left: 16px; padding-right: 16px; }
       .grade, .grade-3, .metricas, .etapas { grid-template-columns: 1fr; }
@@ -574,6 +588,7 @@
     </section>
   </main>
   <div id="aviso" class="sr" role="status" aria-live="polite"></div>
+  <div id="tost" class="tost" role="status" aria-live="polite" hidden></div>
   <div id="dica" role="tooltip" hidden></div>
   <dialog id="confirma">
     <h2 id="confirma-titulo"></h2>
@@ -602,16 +617,21 @@
     const excecoes = [
       ["corpo", "Marcas de corpo e banho sempre sortidas (Fora do cálculo)", ""],
       ["deso", "Marcas de desodorantes não sortidas", ""],
-      ["maq", "Marcas de maquiagem sempre sortidas (Fora do cálculo)", "0"],
+      ["maq", "Marcas de maquiagem sempre sortidas (Fora do cálculo)", ""],
       ["pfem", "Marcas de perfumaria fem. sempre sortidas (Fora do cálculo)", ""],
       ["pmasc", "Marcas de perfumaria masc. sempre sortidas (Fora do cálculo)", ""]
     ]
     const ciclos = ["", "202609", "202610", "202611", "202612", "202701", "202702", "202703", "202710", "202711", "202712"]
-    const phaseouts = ["", "0", "1", "2", "3"]
+    const opcoesPorExcecao = {
+      corpo: ["", "Celebre", "Clash", "Cuide-se bem", "Essence", "Florata", "Instance"],
+      deso: ["", "Accordes", "Arbo", "Boticário Men", "Celebre", "Clash"],
+      maq: ["", "Eudora", "Eudora make", "Glam", "Intence", "Make B", "Nina secrets"],
+      pfem: ["", "Accordes", "Chic", "Diva", "Egeo"],
+      pmasc: ["", "Arbo", "Botica 215", "Boticário men", "Celebre", "Clash"]
+    }
     const meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
     let mesCalendario = new Date().getMonth()
     let anoCalendario = new Date().getFullYear()
-    const opcoesExcecao = ["", "0", "bot", "eud", "nina", "qdb"]
 
     const registros = [
       linhaBase("Ana Lima", "1083431", "aguardando"),
@@ -654,6 +674,14 @@
       const aviso = document.getElementById("aviso")
       aviso.textContent = ""
       setTimeout(() => { aviso.textContent = texto }, 30)
+    }
+    let tostTimer
+    function mostrarTost(texto) {
+      const tost = document.getElementById("tost")
+      tost.textContent = texto
+      tost.hidden = false
+      clearTimeout(tostTimer)
+      tostTimer = setTimeout(() => { tost.hidden = true }, 4000)
     }
     function opcoes(lista, atual) {
       return lista.map((item) => {
@@ -741,7 +769,7 @@
           select("primeiro", "Primeiro Ciclo do Sortimento, formato AAAACC (ex: 202701)*", ciclos, rascunho.primeiro) +
           select("ultimo", "Último Ciclo do Sortimento, formato AAAACC (ex: 202701)*", ciclos, rascunho.ultimo) +
           campoData() +
-          select("phaseout", "Ciclo limite de PhaseOut*", phaseouts, rascunho.phaseout) +
+          '<label class="campo" for="phaseout">Ciclo limite de PhaseOut*<input id="phaseout" name="phaseout" type="text" inputmode="numeric" autocomplete="off" value="' + rascunho.phaseout + '"></label>' +
           "</div>" +
           '<p class="aviso">Quantos ciclos de segurança devemos considerar antes do Phaseout? Por exemplo: se o Phaseout do SKU for em 202610 e definirmos 2 no campo, ele deixará de ser sortido a partir de 202608.</p>'
       } else if (passo === 2) {
@@ -761,7 +789,7 @@
           }).join("") + "</div>"
       } else {
         alvo.innerHTML = "<h2>4. Materias não considerados</h2><p class='intro'>Informe as marcas de cada categoria que não serão consideradas.</p><div class='grade'>" +
-          excecoes.map(([id, rotulo]) => select("exc-" + id, rotulo, opcoesExcecao, rascunho.excecoes[id])).join("") +
+          excecoes.map(([id, rotulo]) => select("exc-" + id, rotulo, opcoesPorExcecao[id], rascunho.excecoes[id])).join("") +
           "</div>"
       }
     }
@@ -832,7 +860,7 @@
         return "O último ciclo precisa ser igual ou posterior ao primeiro."
       }
       if (!rascunho.data) return "Escolha a data limite de aprovação."
-      if (rascunho.phaseout === "") return "Escolha o ciclo limite de PhaseOut."
+      if (!/^\d+$/.test(rascunho.phaseout)) return "Informe o ciclo limite de PhaseOut."
       return ""
     }
     function criarRegistro() {
@@ -843,8 +871,9 @@
         quando: agora(),
         inicial: rascunho.primeiro,
         final: rascunho.ultimo,
-        phaseout: String(rascunho.phaseout).padStart(2, "0"),
-        status: "aguardando",
+        phaseout: rascunho.phaseout,
+        status: "espera",
+        liberaEm: Date.now() + 8 * 60 * 1000,
         categorias: rascunho.categorias.slice(),
         marcas: Object.assign({}, rascunho.marcas),
         excecoes: Object.assign({}, rascunho.excecoes),
@@ -855,7 +884,8 @@
       passo = 1
       mostrar("tela-inicio")
       renderLista()
-      anunciar("Parâmetros criados. O sortimento " + id + " está aguardando envio. Você pode revisar e depois enviar.")
+      mostrarTost("Parâmetro criado")
+      anunciar("Parâmetro criado. Aguarde 8 minutos para poder revisar o sortimento " + id + ".")
     }
     function abrirRevisao(id) {
       const item = registros.find((registro) => registro.id === id)
