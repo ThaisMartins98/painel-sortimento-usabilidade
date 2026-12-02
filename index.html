@@ -179,16 +179,43 @@
     .barra-status.espera { background: var(--orange); }
     .barra-status.enviado { background: var(--green); }
     .acoes { display: flex; gap: 8px; align-items: center; }
+    .com-dica { position: relative; display: inline-flex; }
     .icone {
       width: 32px;
       height: 32px;
       border: 0;
       background: transparent;
-      color: var(--blue);
+      color: #222;
       cursor: pointer;
-      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
     }
-    .icone:disabled { color: #b5b5b5; cursor: not-allowed; }
+    .icone svg { width: 22px; height: 22px; }
+    .icone:disabled { color: #9a9a9a; cursor: not-allowed; }
+    #dica {
+      position: fixed;
+      z-index: 40;
+      transform: translate(-50%, calc(-100% - 8px));
+      background: #1c1c1c;
+      color: #fff;
+      font-size: 14px;
+      line-height: 20px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    #dica::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: #1c1c1c;
+    }
     .paginas { display: flex; justify-content: flex-end; gap: 4px; margin-top: 16px; }
     .paginas button {
       width: 32px;
@@ -492,6 +519,7 @@
     </section>
   </main>
   <div id="aviso" class="sr" role="status" aria-live="polite"></div>
+  <div id="dica" role="tooltip" hidden></div>
   <dialog id="confirma">
     <h2 id="confirma-titulo"></h2>
     <p id="confirma-texto"></p>
@@ -538,6 +566,9 @@
       linhaBase("Helena Dias", "1083437", "enviado"),
       linhaBase("Igor Nunes", "1083438", "enviado")
     ]
+    registros.find((item) => item.status === "espera").liberaEm = Date.now() + 8 * 60 * 1000
+    const iconeOlho = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
+    const iconeCopiar = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 16V5h11" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
 
     let passo = 1
     let rascunho = novoRascunho()
@@ -587,9 +618,18 @@
       }
     }
 
-    function statusHtml(status) {
-      if (status === "aguardando") return '<span class="status"><span class="barra-status espera" aria-hidden="true"></span>Aguardando envio</span>'
-      if (status === "espera") return '<span class="status"><span class="barra-status" aria-hidden="true"></span>Aguarde 8 minutos para poder revisar</span>'
+    function restante(item) {
+      return Math.max(0, Math.ceil((item.liberaEm - Date.now()) / 1000))
+    }
+    function relogio(segundos) {
+      const horas = Math.floor(segundos / 3600)
+      const minutos = Math.floor((segundos % 3600) / 60)
+      const resto = segundos % 60
+      return [horas, minutos, resto].map((numero) => String(numero).padStart(2, "0")).join(":")
+    }
+    function statusHtml(item) {
+      if (item.status === "aguardando") return '<span class="status"><span class="barra-status espera" aria-hidden="true"></span>Aguardando envio</span>'
+      if (item.status === "espera") return '<span class="status"><span class="barra-status" aria-hidden="true"></span><span data-contagem="' + item.id + '">Aguarde ' + relogio(restante(item)) + ' para poder revisar</span></span>'
       return '<span class="status"><span class="barra-status enviado" aria-hidden="true"></span>Enviado</span>'
     }
     function podeEnviar(status) { return status === "aguardando" }
@@ -608,9 +648,10 @@
         const enviar = podeEnviar(item.status)
         const revisar = podeRevisar(item.status)
         return '<tr' + (item.id === destaque ? ' class="destaque"' : '') + '>' +
-          "<td>" + item.nome + "</td><td>" + item.id + "</td><td>" + item.quando.replace(" ", "<br>") + "</td><td>" + item.inicial + "</td><td>" + item.final + "</td><td>" + item.phaseout + "</td><td>" + statusHtml(item.status) + "</td>" +
+          "<td>" + item.nome + "</td><td>" + item.id + "</td><td>" + item.quando.replace(" ", "<br>") + "</td><td>" + item.inicial + "</td><td>" + item.final + "</td><td>" + item.phaseout + "</td><td>" + statusHtml(item) + "</td>" +
           '<td><div class="acoes">' +
-          '<button class="icone" type="button" data-acao="revisar" data-id="' + item.id + '"' + (revisar ? "" : " disabled") + ' aria-label="Revisar sortimento ' + item.id + '">◉</button>' +
+          '<span class="com-dica" data-dica="Visualizar sortimento"><button class="icone" type="button" data-acao="revisar" data-id="' + item.id + '" aria-disabled="' + (!revisar) + '" aria-label="Visualizar sortimento ' + item.id + '">' + iconeOlho + '</button></span>' +
+          '<span class="com-dica" data-dica="Copiar parâmetros"><button class="icone" type="button" data-acao="copiar" data-id="' + item.id + '" aria-label="Copiar parâmetros ' + item.id + '">' + iconeCopiar + '</button></span>' +
           '<button class="botao botao-baixo" type="button" data-acao="enviar" data-id="' + item.id + '"' + (enviar ? "" : " disabled") + '>Enviar sortimento</button>' +
           "</div></td></tr>"
       }).join("")
@@ -804,12 +845,78 @@
         marca.setAttribute("aria-pressed", String(rascunho.marcas[chave]))
       }
     })
+    function copiar(id) {
+      const item = registros.find((registro) => registro.id === id)
+      if (!item) return
+      pedirConfirmacao("Copiar parâmetros", "Deseja copiar os parâmetros deste sortimento?", "Copiar", () => {
+        const novoId = String(1083500 + registros.length)
+        registros.unshift({
+          nome: item.nome,
+          id: novoId,
+          quando: agora(),
+          inicial: item.inicial,
+          final: item.final,
+          phaseout: item.phaseout,
+          status: "aguardando",
+          categorias: (item.categorias || []).slice(),
+          marcas: Object.assign({}, item.marcas),
+          excecoes: Object.assign({}, item.excecoes),
+          data: item.data || ""
+        })
+        destaque = novoId
+        renderLista()
+        anunciar("Parâmetros copiados. Nova linha " + novoId + " adicionada à tabela.")
+      })
+    }
+    const dica = document.getElementById("dica")
+    function posicionarDica(origem) {
+      const alvo = origem.closest("[data-dica]")
+      if (!alvo) {
+        dica.hidden = true
+        return
+      }
+      const area = alvo.getBoundingClientRect()
+      dica.textContent = alvo.dataset.dica
+      dica.hidden = false
+      dica.style.left = area.left + area.width / 2 + "px"
+      dica.style.top = area.top + "px"
+    }
+    document.getElementById("linhas").addEventListener("mouseover", (evento) => posicionarDica(evento.target))
+    document.getElementById("linhas").addEventListener("mouseout", (evento) => {
+      if (!evento.relatedTarget || !evento.relatedTarget.closest("[data-dica]")) dica.hidden = true
+    })
+    document.getElementById("linhas").addEventListener("focusin", (evento) => posicionarDica(evento.target))
+    document.getElementById("linhas").addEventListener("focusout", () => { dica.hidden = true })
     document.getElementById("linhas").addEventListener("click", (evento) => {
       const botao = evento.target.closest("[data-acao]")
       if (!botao || botao.disabled) return
-      if (botao.dataset.acao === "revisar") abrirRevisao(botao.dataset.id)
+      dica.hidden = true
+      if (botao.dataset.acao === "revisar") {
+        if (botao.getAttribute("aria-disabled") === "true") {
+          anunciar("Aguarde o tempo acabar para visualizar o sortimento.")
+          return
+        }
+        abrirRevisao(botao.dataset.id)
+      }
       if (botao.dataset.acao === "enviar") enviar(botao.dataset.id)
+      if (botao.dataset.acao === "copiar") copiar(botao.dataset.id)
     })
+    setInterval(() => {
+      let liberou = false
+      registros.forEach((item) => {
+        if (item.status !== "espera") return
+        const segundos = restante(item)
+        const texto = document.querySelector('[data-contagem="' + item.id + '"]')
+        if (segundos <= 0) {
+          item.status = "aguardando"
+          liberou = true
+          anunciar("O sortimento " + item.id + " está liberado para visualização.")
+        } else if (texto) {
+          texto.textContent = "Aguarde " + relogio(segundos) + " para poder revisar"
+        }
+      })
+      if (liberou) renderLista()
+    }, 1000)
     document.getElementById("busca").addEventListener("input", renderLista)
     document.getElementById("buscar").addEventListener("click", () => {
       renderLista()
