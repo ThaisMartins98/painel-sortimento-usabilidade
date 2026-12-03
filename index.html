@@ -102,6 +102,13 @@
       gap: 24px;
       margin-bottom: 16px;
     }
+    .acoes-detalhe {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
     h1 { font-size: 24px; line-height: 32px; margin: 0 0 4px; font-weight: 500; color: var(--ink); }
     h2 { font-size: 24px; line-height: 32px; margin: 0 0 8px; font-weight: 700; color: var(--ink); }
     h3 { font-size: 14px; line-height: 20px; margin: 0 0 12px; font-weight: 600; }
@@ -864,6 +871,10 @@
     </section>
 
     <section id="tela-revisao" hidden>
+      <div class="acoes-detalhe">
+        <button class="botao-sec" type="button" id="voltar-lista">Voltar</button>
+        <button class="botao" type="button" id="enviar-revisao">Enviar sortimento</button>
+      </div>
       <div class="cabeca-pagina">
         <div>
           <h1>Detalhes do sortimento</h1>
@@ -969,10 +980,6 @@
         </table>
       </div>
       <div class="paginas paginas-sku" id="paginas-sku" aria-label="Páginas da tabela"></div>
-      <div class="rodape-form">
-        <button class="botao-sec" type="button" id="voltar-lista">Voltar</button>
-        <button class="botao" type="button" id="enviar-revisao">Enviar sortimento</button>
-      </div>
     </section>
   </main>
   <div id="aviso" class="sr" role="status" aria-live="polite"></div>
