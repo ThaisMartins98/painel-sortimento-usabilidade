@@ -1235,15 +1235,9 @@
     function restante(item) {
       return Math.max(0, Math.ceil((item.liberaEm - Date.now()) / 1000))
     }
-    function relogio(segundos) {
-      const horas = Math.floor(segundos / 3600)
-      const minutos = Math.floor((segundos % 3600) / 60)
-      const resto = segundos % 60
-      return [horas, minutos, resto].map((numero) => String(numero).padStart(2, "0")).join(":")
-    }
     function statusHtml(item) {
       if (item.status === "aguardando") return '<span class="status"><span class="barra-status espera" aria-hidden="true"></span>Aguardando envio</span>'
-      if (item.status === "espera") return '<span class="status"><span class="barra-status" aria-hidden="true"></span><span data-contagem="' + item.id + '">Aguarde ' + relogio(restante(item)) + ' para poder revisar</span></span>'
+      if (item.status === "espera") return '<span class="status"><span class="barra-status" aria-hidden="true"></span><span data-contagem="' + item.id + '">Aguarde o sortimento ficar disponível</span></span>'
       return '<span class="status"><span class="barra-status enviado" aria-hidden="true"></span>Enviado</span>'
     }
     function podeEnviar(status) { return status === "aguardando" }
@@ -1737,13 +1731,10 @@
       registros.forEach((item) => {
         if (item.status !== "espera") return
         const segundos = restante(item)
-        const texto = document.querySelector('[data-contagem="' + item.id + '"]')
         if (segundos <= 0) {
           item.status = "aguardando"
           liberou = true
           anunciar("O sortimento " + item.id + " está liberado para visualização.")
-        } else if (texto) {
-          texto.textContent = "Aguarde " + relogio(segundos) + " para poder revisar"
         }
       })
       if (liberou) renderLista()
